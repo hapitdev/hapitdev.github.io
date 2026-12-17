@@ -246,8 +246,8 @@ window.MHR_DATA = {
       'Jelajahi aplikasi MHR Studio di Google Play Store atau hubungi langsung Muhammad Hafizh Ramadani untuk diskusi proyek, kerja sama, maupun peluang rekrutmen.',
     email: 'mhrstudio.project@gmail.com',
     emailPlaceholder: '[isi: email@mhrstudio.my.id]',
-    whatsappNumber: '6285717020397',
-    whatsappDisplay: '0857-1702-0397',
+    whatsappNumber: '6285867337101',
+    whatsappDisplay: '+62 858-6733-7101',
     whatsappDisplayPlaceholder: '[isi: nomor WhatsApp]',
     whatsappMessage:
       'Halo MHR Studio, saya melihat portofolio di mhrstudio.my.id dan ingin berdiskusi.',

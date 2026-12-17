@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,13 +31,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Terapkan tema sebelum render pertama agar tidak berkedip -->
+  <!-- Terapkan tema sebelum render pertama (default: light, simpan pilihan user) -->
   <script>
     (function () {
       try {
         var saved = localStorage.getItem('mhr-theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
+        var theme = saved === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', theme);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
@@ -104,29 +103,46 @@
           aria-expanded="false"
           aria-controls="mobile-nav"
         >
-          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="4" x2="20" y1="7" y2="7"></line>
-            <line x1="4" x2="20" y1="12" y2="12"></line>
-            <line x1="4" x2="20" y1="17" y2="17"></line>
-          </svg>
-          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" x2="6" y1="6" y2="18"></line>
-            <line x1="6" x2="18" y1="6" y2="18"></line>
-          </svg>
+          <span class="hamburger" aria-hidden="true">
+            <span class="hamburger__line"></span>
+            <span class="hamburger__line"></span>
+            <span class="hamburger__line"></span>
+          </span>
         </button>
       </div>
     </div>
-
-    <!-- Menu Mobile -->
-    <nav class="mobile-nav" id="mobile-nav" aria-label="Navigasi mobile" hidden>
-      <div class="container mobile-nav__inner">
-        <a class="mobile-nav__link" href="#apps">Apps</a>
-        <a class="mobile-nav__link" href="#skills">Skills</a>
-        <a class="mobile-nav__link" href="#tentang">Tentang</a>
-        <a class="mobile-nav__link" href="#kontak">Kontak</a>
-      </div>
-    </nav>
   </header>
+
+  <!-- Latar belakang redup & Menu Dropdown Mobile -->
+  <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" aria-hidden="true"></div>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Navigasi mobile" aria-hidden="true" inert>
+    <div class="mobile-nav__inner">
+      <a class="mobile-nav__link" href="#apps" style="--nav-i: 0;">
+        <span>Apps</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      </a>
+      <a class="mobile-nav__link" href="#skills" style="--nav-i: 1;">
+        <span>Skills</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      </a>
+      <a class="mobile-nav__link" href="#tentang" style="--nav-i: 2;">
+        <span>Tentang</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      </a>
+      <a class="mobile-nav__link" href="#kontak" style="--nav-i: 3;">
+        <span>Kontak</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6"></path>
+        </svg>
+      </a>
+    </div>
+  </nav>
 
   <main id="main-content">
     <!-- ===================================================================
@@ -135,10 +151,17 @@
     <section class="hero" id="top">
       <div class="container hero__grid">
         <div class="hero__content">
-          <div class="hero-stagger" style="--stagger-index: 0;">
+          <div class="hero-stagger hero-kicker" style="--stagger-index: 0;">
+            <span
+              class="hero-kicker__avatar"
+              id="hero-avatar"
+              role="img"
+              aria-label="Foto profil Muhammad Hafizh Ramadani"
+              style="background-image: url('assets/founder-profile.webp');"
+            ></span>
             <span class="eyebrow" id="hero-eyebrow">
               <span class="eyebrow__dot" aria-hidden="true"></span>
-              MHR Studio · Mobile Apps &amp; Digital Craft
+              <span>MHR Studio · Mobile Apps &amp; Digital Craft</span>
             </span>
           </div>
 

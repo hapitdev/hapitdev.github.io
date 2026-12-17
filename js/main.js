@@ -128,7 +128,20 @@
     if (eyebrowEl) {
       eyebrowEl.innerHTML =
         '<span class="eyebrow__dot" aria-hidden="true"></span>' +
-        escapeHtml(DATA.hero.eyebrow);
+        '<span>' + escapeHtml(DATA.hero.eyebrow) + '</span>';
+    }
+
+    const avatarEl = document.getElementById('hero-avatar');
+    if (avatarEl) {
+      const avatarSrc = DATA.about && DATA.about.photo ? DATA.about.photo : '';
+      if (avatarSrc) {
+        avatarEl.style.backgroundImage = "url('" + avatarSrc.replace(/'/g, '%27') + "')";
+        if (DATA.about.name) {
+          avatarEl.setAttribute('aria-label', 'Foto profil ' + DATA.about.name);
+        }
+      } else {
+        avatarEl.remove();
+      }
     }
     if (titleEl) titleEl.textContent = DATA.hero.title;
     if (subtitleEl) subtitleEl.textContent = DATA.hero.subtitle;
@@ -238,11 +251,11 @@
               ICONS.playStore +
               '<span>Buka di Play Store</span>' +
             '</a>'
-          : '<button type="button" class="btn btn--placeholder btn--full" data-placeholder-msg="Tautan Play Store untuk ' +
+          : '<button type="button" class="btn btn--placeholder btn--full" data-placeholder-msg="Aplikasi ' +
               escapeHtml(app.name) +
-              ' belum diisi. Lengkapi playStoreUrl di js/data.js.">' +
+              ' akan segera hadir di Google Play Store.">' +
               ICONS.playStore +
-              '<span>Play Store [isi tautan]</span>' +
+              '<span>Play Store</span>' +
             '</button>';
 
         return (
@@ -642,7 +655,12 @@
     const header = document.getElementById('site-header');
     const menuBtn = document.getElementById('menu-toggle');
     const mobileNav = document.getElementById('mobile-nav');
+    const mobileBackdrop = document.getElementById('mobile-nav-backdrop');
     const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+
+    function isMobileOpen() {
+      return Boolean(mobileNav && mobileNav.classList.contains('is-open'));
+    }
 
     function setMobileOpen(open) {
       if (!menuBtn || !mobileNav) return;
@@ -651,13 +669,17 @@
         'aria-label',
         open ? 'Tutup menu navigasi' : 'Buka menu navigasi'
       );
-      mobileNav.hidden = !open;
+      mobileNav.classList.toggle('is-open', open);
+      mobileNav.setAttribute('aria-hidden', String(!open));
+      mobileNav.inert = !open;
+      if (mobileBackdrop) {
+        mobileBackdrop.classList.toggle('is-open', open);
+      }
     }
 
     if (menuBtn && mobileNav) {
       menuBtn.addEventListener('click', function () {
-        const isOpen = menuBtn.getAttribute('aria-expanded') === 'true';
-        setMobileOpen(!isOpen);
+        setMobileOpen(!isMobileOpen());
       });
 
       mobileNav.addEventListener('click', function (event) {
@@ -666,15 +688,21 @@
         }
       });
 
+      if (mobileBackdrop) {
+        mobileBackdrop.addEventListener('click', function () {
+          setMobileOpen(false);
+        });
+      }
+
       document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !mobileNav.hidden) {
+        if (event.key === 'Escape' && isMobileOpen()) {
           setMobileOpen(false);
           menuBtn.focus();
         }
       });
 
       window.addEventListener('resize', function () {
-        if (window.innerWidth > 768 && !mobileNav.hidden) {
+        if (window.innerWidth > 768 && isMobileOpen()) {
           setMobileOpen(false);
         }
       });
