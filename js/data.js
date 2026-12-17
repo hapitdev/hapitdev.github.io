@@ -243,7 +243,7 @@ window.MHR_DATA = {
     eyebrow: 'Mulai Percakapan',
     title: 'Tertarik mencoba aplikasi kami atau butuh kolaborasi?',
     subtitle:
-      'Jelajahi aplikasi MHR Studio di Google Play Store atau hubungi langsung Muhammad Hafizh Ramadani untuk diskusi proyek, kerja sama, maupun peluang rekrutmen.',
+      'Jelajahi aplikasi MHR Studio di Google Play Store atau hubungi langsung Kami untuk diskusi proyek, kerja sama, maupun peluang Bisnis.',
     email: 'mhrstudio.project@gmail.com',
     emailPlaceholder: '[isi: email@mhrstudio.my.id]',
     whatsappNumber: '6285867337101',
