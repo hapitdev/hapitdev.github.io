@@ -213,7 +213,7 @@ window.MHR_DATA = {
       id: 'kumpulan-kuis-un-smp',
       name: 'Kumpulan Kuis Soal UN SMP/MTs',
       description: {
-        en: 'Latest junior high school (SMP/MTs) national exam quiz app complete with study materials',
+        en: 'Complete SMP/MTs National Exam Quiz App with Study Materials',
         id: 'Aplikasi latihan Ujian Nasional SMP/MTs terbaru dan dilengkapi materi pelajaran'
       },
       status: { en: 'Live on Play Store', id: 'Sudah di Play Store' },
@@ -232,7 +232,7 @@ window.MHR_DATA = {
       id: 'pas-foto-kilat',
       name: 'Pas Foto Kilat: Resize 3x4',
       description: {
-        en: 'Lightweight ID photo resizer for 3x4, 4x6, and 2x3 sizes with KB compression for job applications',
+        en: 'Lightweight ID Photo Resizer with KB Compression for Job Applications',
         id: 'Aplikasi pas foto ringan ukuran 3x4, 4x6, 2x3 dengan fitur kompres KB untuk lamar kerja'
       },
       status: { en: 'Live on Play Store', id: 'Sudah di Play Store' },
@@ -381,7 +381,7 @@ window.MHR_DATA = {
     role: 'Indie Developer · Motion Graphic Designer · Network Engineer',
     bio: {
       en: [
-        "Hi, I'm Muhammad Hafizh Ramadani, the indie developer behind MHR Studio. You could call me an IT enthusiast too—I love exploring AI automation and new tech until it becomes something genuinely useful. Smart Tools, Easy Life!",
+        "Hi, I'm Muhammad Hafizh Ramadani, the indie developer behind MHR Studio. You could call me an IT enthusiast too, I love exploring AI automation and new tech until it becomes something genuinely useful. Smart Tools, Easy Life!",
         "Beyond building Android apps, I also craft WordPress websites, design with CorelDRAW, and edit videos in After Effects and Premiere Pro. Networking? From drawing topologies to getting office networks up and running, I'm on it.",
         "Have an idea or need help with something digital? Let's chat."
       ],
