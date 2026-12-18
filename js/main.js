@@ -1,12 +1,14 @@
 /**
  * MHR Studio — Script Utama Landing Page
+ * - Dwibahasa EN (default) / ID tersimpan di localStorage
  * - Render dinamis seluruh section dari js/data.js
- * - Toggle tema terang & gelap (tersimpan di localStorage)
- * - Tumpukan kartu hero (auto 3 detik, 450 ms ease-in-out, miring 8°, swipe jari, indikator)
- * - Scroll reveal section (IntersectionObserver, sekali saja, 500 ms)
+ * - Toggle tema terang (default) & gelap dengan animasi lingkaran membesar
+ * - Tumpukan kartu hero (auto 3 detik, smooth di awal -> cepat ke tepi canvas, swipe jari, morph dot)
+ * - Scroll fade-in halus bertahap (jeda 0,3 detik, IntersectionObserver sekali saja)
+ * - Strip tools mobile 4 kolom (8 item + gradient dissolve + toggle)
  * - Akordeon FAQ halus (250 ms)
- * - Navigasi mobile & highlight section aktif
- * - Menonaktifkan animasi otomatis bila prefers-reduced-motion aktif
+ * - Dropdown mobile floating glass & highlight section aktif
+ * - Menghormati prefers-reduced-motion
  */
 
 (function () {
@@ -21,6 +23,52 @@
 
   function prefersReducedMotion() {
     return Boolean(REDUCED_MOTION_QUERY && REDUCED_MOTION_QUERY.matches);
+  }
+
+  /* ------------------------------------------------------------------------
+     STATE BAHASA (DEFAULT: EN / INGGRIS)
+     ------------------------------------------------------------------------ */
+  function readSavedLang() {
+    try {
+      const saved = localStorage.getItem('mhr-lang');
+      if (saved === 'id' || saved === 'en') return saved;
+    } catch (e) {
+      // Abaikan jika penyimpanan diblokir browser
+    }
+    return DATA.defaultLang === 'id' ? 'id' : 'en';
+  }
+
+  let currentLang = readSavedLang();
+  let syncThemeLabelsFn = null;
+  let syncMenuLabelsFn = null;
+  let syncToolsToggleFn = null;
+
+  function ui() {
+    return (DATA.ui && DATA.ui[currentLang]) || DATA.ui.en;
+  }
+
+  function pick(val) {
+    if (val === null || val === undefined) return '';
+    if (typeof val === 'string' || typeof val === 'number') return String(val);
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'object') {
+      if (val[currentLang] !== undefined) return val[currentLang];
+      if (val.en !== undefined) return val.en;
+      if (val.id !== undefined) return val.id;
+    }
+    return '';
+  }
+
+  function getNested(obj, path) {
+    return path.split('.').reduce(function (acc, key) {
+      return acc && acc[key] !== undefined ? acc[key] : undefined;
+    }, obj);
+  }
+
+  function formatMsg(template, vars) {
+    return String(template || '').replace(/\{(\w+)\}/g, function (_, k) {
+      return vars && vars[k] !== undefined ? vars[k] : '';
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -86,7 +134,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     UTILITAS KEAMANAN TEKS & TOAST PLACEHOLDER
+     UTILITAS KEAMANAN TEKS & TOAST
      ------------------------------------------------------------------------ */
   function escapeHtml(str) {
     return String(str)
@@ -117,18 +165,61 @@
   }
 
   /* ------------------------------------------------------------------------
+     TERAPKAN TEKS STATIS & META SESUAI BAHASA AKTIF
+     ------------------------------------------------------------------------ */
+  function applyStaticI18n() {
+    const dict = ui();
+
+    document.documentElement.setAttribute('lang', currentLang);
+    document.documentElement.setAttribute('data-lang', currentLang);
+    document.title = dict.pageTitle;
+
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) descMeta.setAttribute('content', dict.pageDescription);
+
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n');
+      const val = getNested(dict, key);
+      if (typeof val === 'string') {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n-aria');
+      const val = getNested(dict, key);
+      if (typeof val === 'string') {
+        el.setAttribute('aria-label', val);
+      }
+    });
+
+    document.querySelectorAll('#lang-switch .lang-switch__btn').forEach(function (btn) {
+      btn.setAttribute(
+        'aria-pressed',
+        String(btn.getAttribute('data-lang') === currentLang)
+      );
+    });
+
+    if (syncThemeLabelsFn) syncThemeLabelsFn();
+    if (syncMenuLabelsFn) syncMenuLabelsFn();
+    if (syncToolsToggleFn) syncToolsToggleFn();
+  }
+
+  /* ------------------------------------------------------------------------
      RENDER SELURUH SECTION DARI DATA.JS
      ------------------------------------------------------------------------ */
   function renderHero() {
     const eyebrowEl = document.getElementById('hero-eyebrow');
     const titleEl = document.getElementById('hero-title');
     const subtitleEl = document.getElementById('hero-subtitle');
+    const primaryCtaText = document.getElementById('hero-primary-cta-text');
+    const secondaryCtaText = document.getElementById('hero-secondary-cta-text');
     const statsEl = document.getElementById('hero-stats');
 
     if (eyebrowEl) {
       eyebrowEl.innerHTML =
         '<span class="eyebrow__dot" aria-hidden="true"></span>' +
-        '<span>' + escapeHtml(DATA.hero.eyebrow) + '</span>';
+        '<span>' + escapeHtml(pick(DATA.hero.eyebrow)) + '</span>';
     }
 
     const avatarEl = document.getElementById('hero-avatar');
@@ -136,24 +227,26 @@
       const avatarSrc = DATA.about && DATA.about.photo ? DATA.about.photo : '';
       if (avatarSrc) {
         avatarEl.style.backgroundImage = "url('" + avatarSrc.replace(/'/g, '%27') + "')";
-        if (DATA.about.name) {
-          avatarEl.setAttribute('aria-label', 'Foto profil ' + DATA.about.name);
-        }
+        avatarEl.setAttribute('aria-label', pick(DATA.about.photoAlt));
       } else {
         avatarEl.remove();
       }
     }
-    if (titleEl) titleEl.textContent = DATA.hero.title;
-    if (subtitleEl) subtitleEl.textContent = DATA.hero.subtitle;
+
+    if (titleEl) titleEl.textContent = pick(DATA.hero.title);
+    if (subtitleEl) subtitleEl.textContent = pick(DATA.hero.subtitle);
+    if (primaryCtaText) primaryCtaText.textContent = pick(DATA.hero.primaryCta.label);
+    if (secondaryCtaText) secondaryCtaText.textContent = pick(DATA.hero.secondaryCta.label);
 
     if (statsEl) {
       statsEl.innerHTML = DATA.hero.stats
         .map(function (stat) {
-          const mobileText = stat.mobileLabel || stat.label;
+          const desktopText = pick(stat.label);
+          const mobileText = stat.mobileLabel ? pick(stat.mobileLabel) : desktopText;
           return (
             '<li class="stat-item">' +
               '<span class="stat-item__value">' + escapeHtml(stat.value) + '</span>' +
-              '<span class="stat-item__label stat-item__label--desktop">' + escapeHtml(stat.label) + '</span>' +
+              '<span class="stat-item__label stat-item__label--desktop">' + escapeHtml(desktopText) + '</span>' +
               '<span class="stat-item__label stat-item__label--mobile">' + escapeHtml(mobileText) + '</span>' +
             '</li>'
           );
@@ -162,31 +255,73 @@
     }
   }
 
-  function renderHeroDeck() {
+  function renderHeroDeck(updateInPlace) {
     const stageEl = document.getElementById('hero-deck-stage');
     const dotsEl = document.getElementById('hero-deck-dots');
     if (!stageEl || !dotsEl) return;
 
+    const dict = ui();
     const total = DATA.apps.length;
+
+    // Saat ganti bahasa live, perbarui teks kartu yang sudah ada tanpa mereset posisi/timer dek
+    if (updateInPlace && stageEl.children.length === total) {
+      const cardEls = stageEl.querySelectorAll('.deck-card');
+      const dotEls = dotsEl.querySelectorAll('.deck-dot');
+
+      DATA.apps.forEach(function (app, index) {
+        const card = cardEls[index];
+        const appName = pick(app.name);
+        const appDesc = pick(app.description);
+        const appStatus = pick(app.status);
+        const appAlt = pick(app.iconAlt);
+
+        if (card) {
+          card.setAttribute('aria-label', appName);
+          const img = card.querySelector('.deck-card__icon');
+          const badge = card.querySelector('.badge');
+          const nameEl = card.querySelector('.deck-card__name');
+          const descEl = card.querySelector('.deck-card__desc');
+          const ctaSpan = card.querySelector('.deck-card__cta span');
+          if (img) img.setAttribute('alt', appAlt);
+          if (badge) badge.textContent = appStatus;
+          if (nameEl) nameEl.textContent = appName;
+          if (descEl) descEl.textContent = appDesc;
+          if (ctaSpan) ctaSpan.textContent = dict.heroDeckViewCatalog;
+        }
+
+        if (dotEls[index]) {
+          dotEls[index].setAttribute(
+            'aria-label',
+            formatMsg(dict.heroDeckShowApp, { name: appName })
+          );
+        }
+      });
+      return;
+    }
 
     stageEl.innerHTML = DATA.apps
       .map(function (app, index) {
+        const appName = pick(app.name);
+        const appDesc = pick(app.description);
+        const appStatus = pick(app.status);
+        const appAlt = pick(app.iconAlt);
         const badgeClass = app.statusType === 'live' ? 'badge--live' : 'badge--placeholder';
         const loadingAttr = index === 0 ? 'eager' : 'lazy';
         const pos = index < 3 ? String(index) : 'hidden';
+
         return (
-          '<article class="deck-card" data-card-index="' + index + '" data-stack-pos="' + pos + '" aria-label="' + escapeHtml(app.name) + '">' +
+          '<article class="deck-card" data-card-index="' + index + '" data-stack-pos="' + pos + '" aria-label="' + escapeHtml(appName) + '">' +
             '<div class="deck-card__top">' +
-              '<img class="deck-card__icon" src="' + escapeHtml(app.icon) + '" alt="' + escapeHtml(app.iconAlt) + '" width="64" height="64" loading="' + loadingAttr + '" decoding="async" draggable="false">' +
-              '<span class="badge ' + badgeClass + '">' + escapeHtml(app.status) + '</span>' +
+              '<img class="deck-card__icon" src="' + escapeHtml(app.icon) + '" alt="' + escapeHtml(appAlt) + '" width="64" height="64" loading="' + loadingAttr + '" decoding="async" draggable="false">' +
+              '<span class="badge ' + badgeClass + '">' + escapeHtml(appStatus) + '</span>' +
             '</div>' +
             '<div class="deck-card__body">' +
-              '<h2 class="deck-card__name">' + escapeHtml(app.name) + '</h2>' +
-              '<p class="deck-card__desc">' + escapeHtml(app.description) + '</p>' +
+              '<h2 class="deck-card__name">' + escapeHtml(appName) + '</h2>' +
+              '<p class="deck-card__desc">' + escapeHtml(appDesc) + '</p>' +
             '</div>' +
             '<div class="deck-card__footer">' +
               '<a class="deck-card__cta" href="#app-' + escapeHtml(app.id) + '" draggable="false">' +
-                '<span>Lihat di katalog</span>' +
+                '<span>' + escapeHtml(dict.heroDeckViewCatalog) + '</span>' +
                 ICONS.arrowRight +
               '</a>' +
               '<span class="deck-card__index">' +
@@ -202,10 +337,11 @@
 
     dotsEl.innerHTML = DATA.apps
       .map(function (app, index) {
+        const appName = pick(app.name);
         return (
           '<button type="button" class="deck-dot" role="tab" ' +
           'aria-selected="' + (index === 0 ? 'true' : 'false') + '" ' +
-          'aria-label="Tampilkan ' + escapeHtml(app.name) + '" ' +
+          'aria-label="' + escapeHtml(formatMsg(dict.heroDeckShowApp, { name: appName })) + '" ' +
           'data-dot-index="' + index + '"></button>'
         );
       })
@@ -236,63 +372,88 @@
       .join('');
   }
 
-  function renderApps() {
+  function renderApps(preserveVisibility) {
     const gridEl = document.getElementById('apps-grid');
     if (!gridEl) return;
 
+    const dict = ui();
+    const settledClass = preserveVisibility ? ' scroll-fade is-visible is-settled' : '';
+
     gridEl.innerHTML = DATA.apps
       .map(function (app) {
+        const appName = pick(app.name);
+        const appDesc = pick(app.description);
+        const appStatus = pick(app.status);
+        const appAlt = pick(app.iconAlt);
         const badgeClass = app.statusType === 'live' ? 'badge--live' : 'badge--placeholder';
         const hasUrl = Boolean(app.playStoreUrl && app.playStoreUrl.trim());
+        const soonToast = formatMsg(dict.appsPlayStoreSoonToast, { name: appName });
+
         const actionHtml = hasUrl
           ? '<a class="btn btn--primary btn--full" href="' +
               escapeHtml(app.playStoreUrl) +
               '" target="_blank" rel="noopener noreferrer">' +
               ICONS.playStore +
-              '<span>Buka di Play Store</span>' +
+              '<span>' + escapeHtml(dict.appsOpenPlayStore) + '</span>' +
             '</a>'
-          : '<button type="button" class="btn btn--placeholder btn--full" data-placeholder-msg="Aplikasi ' +
-              escapeHtml(app.name) +
-              ' akan segera hadir di Google Play Store.">' +
+          : '<button type="button" class="btn btn--placeholder btn--full" data-placeholder-msg="' +
+              escapeHtml(soonToast) +
+              '">' +
               ICONS.playStore +
-              '<span>Play Store</span>' +
+              '<span>' + escapeHtml(dict.appsPlayStoreSoonBtn) + '</span>' +
             '</button>';
 
+        const coverHtml = app.cover
+          ? '<div class="app-card__cover" aria-hidden="true">' +
+              '<img class="app-card__cover-img" src="' +
+              escapeHtml(app.cover) +
+              '" alt="" width="640" height="360" loading="lazy" decoding="async">' +
+            '</div>'
+          : '';
+
         return (
-          '<article class="app-card" id="app-' + escapeHtml(app.id) + '">' +
-            '<div class="app-card__header">' +
-              '<img class="app-card__icon" src="' + escapeHtml(app.icon) + '" alt="' + escapeHtml(app.iconAlt) + '" width="60" height="60" loading="lazy" decoding="async">' +
-              '<span class="badge ' + badgeClass + '">' + escapeHtml(app.status) + '</span>' +
+          '<article class="app-card' + settledClass + '" id="app-' + escapeHtml(app.id) + '">' +
+            coverHtml +
+            '<span class="badge app-card__badge ' + badgeClass + '">' + escapeHtml(appStatus) + '</span>' +
+            '<div class="app-card__content">' +
+              '<div class="app-card__header">' +
+                '<img class="app-card__icon" src="' + escapeHtml(app.icon) + '" alt="' + escapeHtml(appAlt) + '" width="58" height="58" loading="lazy" decoding="async">' +
+              '</div>' +
+              '<div class="app-card__body">' +
+                '<h3 class="app-card__title">' + escapeHtml(appName) + '</h3>' +
+                '<p class="app-card__desc">' + escapeHtml(appDesc) + '</p>' +
+              '</div>' +
+              '<div class="app-card__footer">' + actionHtml + '</div>' +
             '</div>' +
-            '<div class="app-card__body">' +
-              '<h3 class="app-card__title">' + escapeHtml(app.name) + '</h3>' +
-              '<p class="app-card__desc">' + escapeHtml(app.description) + '</p>' +
-            '</div>' +
-            '<div class="app-card__footer">' + actionHtml + '</div>' +
           '</article>'
         );
       })
       .join('');
   }
 
-  function renderSkills() {
+  function renderSkills(preserveVisibility) {
     const gridEl = document.getElementById('skills-grid');
     if (!gridEl) return;
+
+    const settledClass = preserveVisibility ? ' scroll-fade is-visible is-settled' : '';
 
     gridEl.innerHTML = DATA.skills
       .map(function (group) {
         const iconSvg = ICONS[group.icon] || ICONS.mobile;
-        const tagsHtml = group.items
+        const category = pick(group.category);
+        const items = pick(group.items);
+        const list = Array.isArray(items) ? items : [];
+        const tagsHtml = list
           .map(function (item) {
             return '<li class="skill-tag">' + escapeHtml(item) + '</li>';
           })
           .join('');
 
         return (
-          '<article class="skill-card">' +
+          '<article class="skill-card' + settledClass + '">' +
             '<div class="skill-card__head">' +
               '<div class="skill-card__icon">' + iconSvg + '</div>' +
-              '<h3 class="skill-card__title">' + escapeHtml(group.category) + '</h3>' +
+              '<h3 class="skill-card__title">' + escapeHtml(category) + '</h3>' +
             '</div>' +
             '<ul class="skill-card__tags">' + tagsHtml + '</ul>' +
           '</article>'
@@ -301,60 +462,77 @@
       .join('');
   }
 
-  function renderAbout() {
+  function renderAbout(preserveVisibility) {
     const aboutEl = document.getElementById('about-content');
     if (!aboutEl) return;
 
+    const dict = ui();
     const about = DATA.about;
-    const bioHtml = about.bio
+    const bioList = pick(about.bio);
+    const paragraphs = Array.isArray(bioList) ? bioList : [];
+    const settledClass = preserveVisibility ? ' scroll-fade is-visible is-settled' : '';
+
+    const bioHtml = paragraphs
       .map(function (paragraph) {
-        return '<p>' + escapeHtml(paragraph) + '</p>';
+        return '<p class="' + (preserveVisibility ? 'scroll-fade is-visible is-settled' : '') + '">' + escapeHtml(paragraph) + '</p>';
       })
       .join('');
 
     const noteHtml =
       about.isPlaceholder && about.placeholderNote
-        ? '<p class="about-body__note">' + escapeHtml(about.placeholderNote) + '</p>'
+        ? '<p class="about-body__note' + settledClass + '">' + escapeHtml(pick(about.placeholderNote)) + '</p>'
         : '';
 
     aboutEl.innerHTML =
-      '<div class="about-media">' +
+      '<div class="about-media' + settledClass + '">' +
         '<div class="about-media__frame">' +
-          '<img class="about-media__img" src="' + escapeHtml(about.photo) + '" alt="' + escapeHtml(about.photoAlt) + '" width="640" height="720" loading="lazy" decoding="async">' +
+          '<img class="about-media__img" src="' + escapeHtml(about.photo) + '" alt="' + escapeHtml(pick(about.photoAlt)) + '" width="640" height="720" loading="lazy" decoding="async">' +
         '</div>' +
       '</div>' +
       '<div class="about-body">' +
-        '<span class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>' + escapeHtml(about.eyebrow) + '</span>' +
-        '<h2 class="about-body__name" id="about-heading">' + escapeHtml(about.name) + '</h2>' +
-        '<p class="about-body__role">' + escapeHtml(about.role) + '</p>' +
+        '<span class="eyebrow' + settledClass + '"><span class="eyebrow__dot" aria-hidden="true"></span>' + escapeHtml(pick(about.eyebrow)) + '</span>' +
+        '<h2 class="about-body__name' + settledClass + '" id="about-heading">' + escapeHtml(about.name) + '</h2>' +
+        '<p class="about-body__role' + settledClass + '">' + escapeHtml(pick(about.role)) + '</p>' +
         '<div class="about-body__bio">' + bioHtml + '</div>' +
         noteHtml +
-        '<div class="about-body__actions">' +
-          '<a class="btn btn--primary" href="#kontak">Hubungi Saya</a>' +
-          '<a class="btn btn--secondary" href="#apps">Lihat Katalog Apps</a>' +
+        '<div class="about-body__actions' + settledClass + '">' +
+          '<a class="btn btn--primary" href="#kontak">' + escapeHtml(dict.aboutContactBtn) + '</a>' +
+          '<a class="btn btn--secondary" href="#apps">' + escapeHtml(dict.aboutCatalogBtn) + '</a>' +
         '</div>' +
       '</div>';
   }
 
-  function renderFaq() {
+  function renderFaq(preserveVisibility) {
     const listEl = document.getElementById('faq-list');
     if (!listEl) return;
+
+    // Simpan item FAQ yang sedang terbuka saat berganti bahasa
+    let openIndex = -1;
+    if (preserveVisibility) {
+      const items = Array.from(listEl.querySelectorAll('.faq-item'));
+      openIndex = items.findIndex(function (el) {
+        return el.classList.contains('is-open');
+      });
+    }
+
+    const settledClass = preserveVisibility ? ' scroll-fade is-visible is-settled' : '';
 
     listEl.innerHTML = DATA.faqs
       .map(function (item, index) {
         const triggerId = 'faq-trigger-' + index;
         const panelId = 'faq-panel-' + index;
+        const isOpen = index === openIndex;
         return (
-          '<div class="faq-item">' +
+          '<div class="faq-item' + (isOpen ? ' is-open' : '') + settledClass + '">' +
             '<h3 class="faq-heading">' +
-              '<button type="button" class="faq-trigger" id="' + triggerId + '" aria-expanded="false" aria-controls="' + panelId + '">' +
-                '<span>' + escapeHtml(item.question) + '</span>' +
+              '<button type="button" class="faq-trigger" id="' + triggerId + '" aria-expanded="' + String(isOpen) + '" aria-controls="' + panelId + '">' +
+                '<span>' + escapeHtml(pick(item.question)) + '</span>' +
                 '<span class="faq-trigger__icon">' + ICONS.chevronDown + '</span>' +
               '</button>' +
             '</h3>' +
             '<div class="faq-panel" id="' + panelId + '" role="region" aria-labelledby="' + triggerId + '">' +
               '<div class="faq-panel__inner">' +
-                '<p class="faq-panel__content">' + escapeHtml(item.answer) + '</p>' +
+                '<p class="faq-panel__content">' + escapeHtml(pick(item.answer)) + '</p>' +
               '</div>' +
             '</div>' +
           '</div>'
@@ -373,11 +551,12 @@
 
     const waDigits = hasWa ? contact.whatsappNumber.replace(/[^0-9]/g, '') : '';
     const waIntl = waDigits.startsWith('0') ? '62' + waDigits.slice(1) : waDigits;
+    const waMessage = pick(contact.whatsappMessage);
     const waHref = hasWa
       ? 'https://wa.me/' +
         encodeURIComponent(waIntl) +
         '?text=' +
-        encodeURIComponent(contact.whatsappMessage || '')
+        encodeURIComponent(waMessage || '')
       : '';
 
     const waDisplay =
@@ -400,51 +579,55 @@
     };
   }
 
-  function renderCtaAndFooter() {
+  function renderCtaAndFooter(preserveVisibility) {
     const ctaEl = document.getElementById('cta-card');
     const footerGridEl = document.getElementById('footer-grid');
     const footerBottomEl = document.getElementById('footer-bottom');
+    const dict = ui();
     const contact = DATA.contact;
     const links = buildContactLinks();
+    const settledClass = preserveVisibility ? ' scroll-fade is-visible is-settled' : '';
 
     if (ctaEl) {
       const emailBtn = links.hasEmail
-        ? '<a class="btn btn--primary" href="' + escapeHtml(links.emailHref) + '">' + ICONS.mail + '<span>Kirim Email</span></a>'
-        : '<button type="button" class="btn btn--placeholder" data-placeholder-msg="Alamat email belum diisi. Lengkapi contact.email di js/data.js.">' + ICONS.mail + '<span>' + escapeHtml(links.emailText) + '</span></button>';
+        ? '<a class="btn btn--primary" href="' + escapeHtml(links.emailHref) + '">' + ICONS.mail + '<span>' + escapeHtml(dict.ctaSendEmail) + '</span></a>'
+        : '<button type="button" class="btn btn--placeholder" data-placeholder-msg="' + escapeHtml(dict.footerEmailMissingToast) + '">' + ICONS.mail + '<span>' + escapeHtml(links.emailText) + '</span></button>';
 
       const waBtn = links.hasWa
-        ? '<a class="btn btn--secondary" href="' + escapeHtml(links.waHref) + '" target="_blank" rel="noopener noreferrer">' + ICONS.chat + '<span>Chat WhatsApp</span></a>'
-        : '<button type="button" class="btn btn--placeholder" data-placeholder-msg="Nomor WhatsApp belum diisi. Lengkapi contact.whatsappNumber di js/data.js.">' + ICONS.chat + '<span>' + escapeHtml(links.waText) + '</span></button>';
+        ? '<a class="btn btn--secondary" href="' + escapeHtml(links.waHref) + '" target="_blank" rel="noopener noreferrer">' + ICONS.chat + '<span>' + escapeHtml(dict.ctaChatWa) + '</span></a>'
+        : '<button type="button" class="btn btn--placeholder" data-placeholder-msg="' + escapeHtml(dict.footerWaMissingToast) + '">' + ICONS.chat + '<span>' + escapeHtml(links.waText) + '</span></button>';
 
       const storeBtn = links.hasDevStore
-        ? '<a class="btn btn--secondary" href="' + escapeHtml(links.devStoreHref) + '" target="_blank" rel="noopener noreferrer">' + ICONS.playStore + '<span>Buka Play Store</span></a>'
-        : '<a class="btn btn--secondary" href="#apps">' + ICONS.playStore + '<span>Lihat Katalog Apps</span></a>';
+        ? '<a class="btn btn--secondary" href="' + escapeHtml(links.devStoreHref) + '" target="_blank" rel="noopener noreferrer">' + ICONS.playStore + '<span>' + escapeHtml(dict.ctaOpenStore) + '</span></a>'
+        : '<a class="btn btn--secondary" href="#apps">' + ICONS.playStore + '<span>' + escapeHtml(dict.ctaViewCatalog) + '</span></a>';
 
       ctaEl.innerHTML =
-        '<span class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>' + escapeHtml(contact.eyebrow) + '</span>' +
-        '<h2 class="cta-card__title" id="cta-heading">' + escapeHtml(contact.title) + '</h2>' +
-        '<p class="cta-card__subtitle">' + escapeHtml(contact.subtitle) + '</p>' +
-        '<div class="cta-card__actions">' + emailBtn + waBtn + storeBtn + '</div>';
+        '<span class="eyebrow' + settledClass + '"><span class="eyebrow__dot" aria-hidden="true"></span>' + escapeHtml(pick(contact.eyebrow)) + '</span>' +
+        '<h2 class="cta-card__title' + settledClass + '" id="cta-heading">' + escapeHtml(pick(contact.title)) + '</h2>' +
+        '<p class="cta-card__subtitle' + settledClass + '">' + escapeHtml(pick(contact.subtitle)) + '</p>' +
+        '<div class="cta-card__actions' + settledClass + '">' + emailBtn + waBtn + storeBtn + '</div>';
     }
 
     if (footerGridEl) {
       const privacyLinksHtml = DATA.apps
         .map(function (app) {
+          const appName = pick(app.name);
           const hasPrivacy = Boolean(app.privacyPolicyUrl && app.privacyPolicyUrl.trim());
           if (hasPrivacy) {
             return (
               '<li><a class="footer-link" href="' +
               escapeHtml(app.privacyPolicyUrl) +
               '" target="_blank" rel="noopener noreferrer">' +
-              escapeHtml(app.name) +
+              escapeHtml(appName) +
               '</a></li>'
             );
           }
+          const privacyToast = formatMsg(dict.footerPrivacySoonToast, { name: appName });
           return (
-            '<li><button type="button" class="footer-link footer-link--placeholder" data-placeholder-msg="Kebijakan privasi untuk ' +
-            escapeHtml(app.name) +
-            ' akan segera tersedia.">' +
-            escapeHtml(app.name) +
+            '<li><button type="button" class="footer-link footer-link--placeholder" data-placeholder-msg="' +
+            escapeHtml(privacyToast) +
+            '">' +
+            escapeHtml(appName) +
             '</button></li>'
           );
         })
@@ -452,39 +635,39 @@
 
       const footerEmailHtml = links.hasEmail
         ? '<li><a class="footer-link" href="' + escapeHtml(links.emailHref) + '">' + escapeHtml(links.emailText) + '</a></li>'
-        : '<li><button type="button" class="footer-link footer-link--placeholder" data-placeholder-msg="Alamat email belum diisi di js/data.js.">' + escapeHtml(links.emailText) + '</button></li>';
+        : '<li><button type="button" class="footer-link footer-link--placeholder" data-placeholder-msg="' + escapeHtml(dict.footerEmailMissingToast) + '">' + escapeHtml(links.emailText) + '</button></li>';
 
       const footerWaHtml = links.hasWa
         ? '<li><a class="footer-link" href="' + escapeHtml(links.waHref) + '" target="_blank" rel="noopener noreferrer">WhatsApp · ' + escapeHtml(links.waShort) + '</a></li>'
-        : '<li><button type="button" class="footer-link footer-link--placeholder" data-placeholder-msg="Nomor WhatsApp belum diisi di js/data.js.">' + escapeHtml(links.waText) + '</button></li>';
+        : '<li><button type="button" class="footer-link footer-link--placeholder" data-placeholder-msg="' + escapeHtml(dict.footerWaMissingToast) + '">' + escapeHtml(links.waText) + '</button></li>';
 
       const footerStoreHtml = links.hasDevStore
-        ? '<li><a class="footer-link" href="' + escapeHtml(links.devStoreHref) + '" target="_blank" rel="noopener noreferrer">Google Play Store</a></li>'
-        : '<li><a class="footer-link" href="#apps">Katalog Apps</a></li>';
+        ? '<li><a class="footer-link" href="' + escapeHtml(links.devStoreHref) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(dict.footerPlayStore) + '</a></li>'
+        : '<li><a class="footer-link" href="#apps">' + escapeHtml(dict.footerAppCatalog) + '</a></li>';
 
       footerGridEl.innerHTML =
-        '<div class="footer-brand">' +
+        '<div class="footer-brand' + settledClass + '">' +
           '<a class="brand" href="#top">' +
-            '<img class="brand__logo" src="' + escapeHtml(DATA.site.logoPath) + '" alt="Logo ' + escapeHtml(DATA.site.brandName) + '" width="36" height="36" loading="lazy">' +
+            '<img class="brand__logo" src="' + escapeHtml(DATA.site.logoPath) + '" alt="' + escapeHtml(DATA.site.brandName) + ' Logo" width="36" height="36" loading="lazy">' +
             '<span class="brand__name">' + escapeHtml(DATA.site.brandName) + '</span>' +
           '</a>' +
           '<p class="footer-brand__tagline">' + escapeHtml(DATA.site.tagline) + '</p>' +
           '<p class="footer-brand__domain">' + escapeHtml(DATA.site.domain) + '</p>' +
         '</div>' +
 
-        '<div class="footer-col">' +
-          '<h3 class="footer-col__title">Navigasi</h3>' +
+        '<div class="footer-col' + settledClass + '">' +
+          '<h3 class="footer-col__title">' + escapeHtml(dict.footerNavTitle) + '</h3>' +
           '<ul class="footer-links">' +
-            '<li><a class="footer-link" href="#apps">Apps</a></li>' +
-            '<li><a class="footer-link" href="#skills">Skills</a></li>' +
-            '<li><a class="footer-link" href="#tentang">Tentang</a></li>' +
-            '<li><a class="footer-link" href="#faq">FAQ</a></li>' +
-            '<li><a class="footer-link" href="#kontak">Kontak</a></li>' +
+            '<li><a class="footer-link" href="#apps">' + escapeHtml(dict.nav.apps) + '</a></li>' +
+            '<li><a class="footer-link" href="#skills">' + escapeHtml(dict.nav.skills) + '</a></li>' +
+            '<li><a class="footer-link" href="#tentang">' + escapeHtml(dict.nav.about) + '</a></li>' +
+            '<li><a class="footer-link" href="#faq">' + escapeHtml(dict.nav.faq) + '</a></li>' +
+            '<li><a class="footer-link" href="#kontak">' + escapeHtml(dict.nav.contact) + '</a></li>' +
           '</ul>' +
         '</div>' +
 
-        '<div class="footer-col">' +
-          '<h3 class="footer-col__title">Kontak &amp; Tautan</h3>' +
+        '<div class="footer-col' + settledClass + '">' +
+          '<h3 class="footer-col__title">' + escapeHtml(dict.footerContactTitle) + '</h3>' +
           '<ul class="footer-links">' +
             footerEmailHtml +
             footerWaHtml +
@@ -492,8 +675,8 @@
           '</ul>' +
         '</div>' +
 
-        '<div class="footer-col">' +
-          '<h3 class="footer-col__title">Kebijakan Privasi</h3>' +
+        '<div class="footer-col' + settledClass + '">' +
+          '<h3 class="footer-col__title">' + escapeHtml(dict.footerPrivacyTitle) + '</h3>' +
           '<ul class="footer-links">' +
             privacyLinksHtml +
           '</ul>' +
@@ -502,9 +685,50 @@
 
     if (footerBottomEl) {
       footerBottomEl.innerHTML =
-        '<p>&copy; ' + escapeHtml(DATA.site.year) + ' ' + escapeHtml(DATA.site.brandName) + '. Seluruh hak cipta dilindungi.</p>' +
+        '<p>&copy; ' + escapeHtml(DATA.site.year) + ' ' + escapeHtml(DATA.site.brandName) + '. ' + escapeHtml(dict.footerCopyright) + '</p>' +
         '<p>' + escapeHtml(DATA.site.domain) + '</p>';
+      if (preserveVisibility) {
+        footerBottomEl.classList.add('scroll-fade', 'is-visible', 'is-settled');
+      }
     }
+  }
+
+  /* ------------------------------------------------------------------------
+     INTERAKSI 0: PEMILIH BAHASA (EN DEFAULT / ID)
+     ------------------------------------------------------------------------ */
+  function setLanguage(lang) {
+    const nextLang = lang === 'id' ? 'id' : 'en';
+    if (nextLang === currentLang) return;
+
+    currentLang = nextLang;
+    try {
+      localStorage.setItem('mhr-lang', currentLang);
+    } catch (e) {
+      // Abaikan jika penyimpanan diblokir browser
+    }
+
+    applyStaticI18n();
+    renderHero();
+    renderHeroDeck(true);
+    renderApps(true);
+    renderSkills(true);
+    renderAbout(true);
+    renderFaq(true);
+    renderCtaAndFooter(true);
+  }
+
+  function initLanguageSwitch() {
+    const switchEl = document.getElementById('lang-switch');
+    if (!switchEl) return;
+
+    switchEl.addEventListener('click', function (event) {
+      const btn = event.target.closest('.lang-switch__btn');
+      if (!btn) return;
+      const targetLang = btn.getAttribute('data-lang');
+      if (targetLang) {
+        setLanguage(targetLang);
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -518,17 +742,25 @@
 
     function syncThemeUi(theme) {
       const isDark = theme === 'dark';
+      const dict = ui();
       document.documentElement.setAttribute('data-theme', theme);
       toggleBtn.setAttribute('aria-pressed', String(isDark));
       toggleBtn.setAttribute(
         'aria-label',
-        isDark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'
+        isDark ? dict.themeToLight : dict.themeToDark
       );
+      toggleBtn.setAttribute('title', dict.themeToggleTitle);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) {
         metaTheme.setAttribute('content', isDark ? '#0b1120' : '#1877d2');
       }
     }
+
+    syncThemeLabelsFn = function () {
+      const active =
+        document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      syncThemeUi(active);
+    };
 
     function saveTheme(theme) {
       try {
@@ -664,11 +896,9 @@
 
     function setMobileOpen(open) {
       if (!menuBtn || !mobileNav) return;
+      const dict = ui();
       menuBtn.setAttribute('aria-expanded', String(open));
-      menuBtn.setAttribute(
-        'aria-label',
-        open ? 'Tutup menu navigasi' : 'Buka menu navigasi'
-      );
+      menuBtn.setAttribute('aria-label', open ? dict.menuClose : dict.menuOpen);
       mobileNav.classList.toggle('is-open', open);
       mobileNav.setAttribute('aria-hidden', String(!open));
       mobileNav.inert = !open;
@@ -676,6 +906,12 @@
         mobileBackdrop.classList.toggle('is-open', open);
       }
     }
+
+    syncMenuLabelsFn = function () {
+      if (!menuBtn) return;
+      const dict = ui();
+      menuBtn.setAttribute('aria-label', isMobileOpen() ? dict.menuClose : dict.menuOpen);
+    };
 
     if (menuBtn && mobileNav) {
       menuBtn.addEventListener('click', function () {
@@ -750,11 +986,6 @@
 
   /* ------------------------------------------------------------------------
      INTERAKSI 3: ANIMASI UTAMA — TUMPUKAN KARTU DI HERO
-     - 1 kartu depan, 2 kartu belakang mengintip kanan & sedikit miring
-     - Ganti otomatis tiap ~3 detik
-     - Kartu depan bergeser ke kanan, miring ~8 deg, memudar (450 ms, ease-in-out)
-     - Bisa digeser dengan jari + titik indikator ikut berpindah
-     - Hanya transform & opacity; mati jika prefers-reduced-motion aktif
      ------------------------------------------------------------------------ */
   function initHeroDeck() {
     const deckEl = document.getElementById('hero-deck');
@@ -812,7 +1043,6 @@
     function transitionTo(targetIndex, direction, fromDrag) {
       if (targetIndex === activeIndex || isAnimating) return;
 
-      // Tanpa animasi gerak jika pengguna meminta pengurangan gerak
       if (prefersReducedMotion()) {
         activeIndex = targetIndex;
         applyStackPositions(activeIndex, null);
@@ -831,7 +1061,6 @@
       const durationMs = fromDrag ? SWIPE_EXIT_MS : EXIT_MS;
 
       if (fromDrag) {
-        // Biarkan keluar langsung dari posisi drag terakhir dengan akhiran cepat
         exitingCard.classList.remove('is-dragging');
         void exitingCard.offsetWidth;
         exitingCard.classList.add(exitClass);
@@ -841,15 +1070,12 @@
         exitingCard.classList.remove('is-dragging');
         exitingCard.style.transform = '';
         exitingCard.style.opacity = '';
-        // 1. Kartu depan keluar: Easy Ease lembut di awal, lalu akhiran geser cepat
         exitingCard.classList.add(exitClass);
       }
 
-      // 2. Kartu berikutnya maju ke depan bersamaan
       activeIndex = targetIndex;
       applyStackPositions(activeIndex, exitingCard);
 
-      // 3. Setelah animasi selesai, kembalikan kartu yang keluar ke belakang tumpukan tanpa melompat
       window.setTimeout(function () {
         const backOffset = (cards.indexOf(exitingCard) - activeIndex + total) % total;
         const backPos = backOffset < 3 ? String(backOffset) : 'hidden';
@@ -860,7 +1086,6 @@
         exitingCard.setAttribute('data-stack-pos', backPos);
         exitingCard.setAttribute('aria-hidden', String(backOffset !== 0));
 
-        // Paksa reflow lalu tampilkan halus ke posisi belakangnya
         void exitingCard.offsetWidth;
         exitingCard.classList.remove('no-transition');
         exitingCard.classList.remove('is-entering-back');
@@ -869,11 +1094,9 @@
       }, durationMs);
     }
 
-    // Inisialisasi posisi awal
     applyStackPositions(0, null);
     startAuto();
 
-    // Klik titik indikator
     dotsEl.addEventListener('click', function (event) {
       const dot = event.target.closest('.deck-dot');
       if (!dot) return;
@@ -884,7 +1107,6 @@
       startAuto();
     });
 
-    // Navigasi keyboard saat fokus pada dek
     deckEl.addEventListener('keydown', function (event) {
       if (event.key === 'ArrowRight') {
         event.preventDefault();
@@ -899,7 +1121,6 @@
       }
     });
 
-    // Jeda otomatis saat hover atau fokus
     deckEl.addEventListener('mouseenter', function () {
       isPaused = true;
       stopAuto();
@@ -932,7 +1153,6 @@
 
     stageEl.addEventListener('pointerdown', function (event) {
       if (isAnimating) return;
-      // Biarkan tautan di dalam kartu tetap bisa diklik normal
       if (event.target.closest('a, button')) return;
       if (event.button !== undefined && event.button !== 0) return;
 
@@ -950,7 +1170,7 @@
       try {
         stageEl.setPointerCapture(pointerId);
       } catch (e) {
-        // Beberapa browser tidak memerlukan capture eksplisit
+        // Abaikan jika browser tidak mendukung capture eksplisit
       }
     });
 
@@ -963,7 +1183,6 @@
       if (!isHorizontalDrag) {
         if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
         if (Math.abs(dy) > Math.abs(dx)) {
-          // Scroll vertikal halaman — batalkan drag kartu
           resetDragState(false);
           return;
         }
@@ -1007,7 +1226,6 @@
           const nextIdx = (activeIndex + 1) % total;
           transitionTo(nextIdx, dir, true);
         } else {
-          // Kembalikan kartu ke posisi semula dengan halus
           card.classList.remove('is-dragging');
           card.style.transform = '';
           card.style.opacity = '';
@@ -1028,7 +1246,6 @@
       resetDragState(false);
     });
 
-    // Jeda saat tab tidak aktif & tanggapi perubahan prefers-reduced-motion
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         stopAuto();
@@ -1049,10 +1266,10 @@
   }
 
   /* ------------------------------------------------------------------------
-     INTERAKSI 4: SCROLL FADE-IN HALUS UNTUK SEMUA TEKS & ELEMEN (SEKALI SAJA)
+     INTERAKSI 4: SCROLL FADE-IN HALUS UNTUK SEMUA TEKS & ELEMEN (JEDA 0,3 DETIK)
      ------------------------------------------------------------------------ */
   function initScrollReveal() {
-    const BASE_DELAY_MS = 300; // jeda 0,3 detik sebelum mulai fade-in
+    const BASE_DELAY_MS = 300;
     const targets = [];
 
     function registerGroup(elements, options) {
@@ -1071,7 +1288,6 @@
       });
     }
 
-    // Strip tools: fade-in opacity halus tanpa pergeseran posisi (tetap diam)
     registerGroup(document.querySelectorAll('.tools-strip__label'), {
       stepMs: 0,
       still: true
@@ -1085,12 +1301,10 @@
       still: true
     });
 
-    // Header setiap section (eyebrow, judul, subjudul)
     document.querySelectorAll('.section-header').forEach(function (header) {
       registerGroup(header.children, { stepMs: 85 });
     });
 
-    // Katalog Apps & Skills
     registerGroup(document.querySelectorAll('#apps-grid .app-card'), {
       stepMs: 85,
       mod: 3
@@ -1100,7 +1314,6 @@
       mod: 2
     });
 
-    // Bagian Tentang: foto + setiap teks/paragraf bio berurutan
     registerGroup(document.querySelectorAll('#about-content .about-media'), {
       stepMs: 0
     });
@@ -1119,18 +1332,15 @@
       });
     registerGroup(aboutTextBlocks, { stepMs: 75 });
 
-    // Akordeon FAQ
     registerGroup(document.querySelectorAll('#faq-list .faq-item'), {
       stepMs: 65
     });
 
-    // CTA Penutup
     const ctaCard = document.getElementById('cta-card');
     if (ctaCard) {
       registerGroup(ctaCard.children, { stepMs: 85 });
     }
 
-    // Footer
     registerGroup(document.querySelectorAll('#footer-grid > *'), {
       stepMs: 75
     });
@@ -1164,7 +1374,6 @@
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
           revealElement(entry.target);
-          // Muncul sekali saja
           observer.unobserve(entry.target);
         });
       },
@@ -1195,7 +1404,6 @@
 
       const isCurrentlyOpen = currentItem.classList.contains('is-open');
 
-      // Tutup item lain agar akordeon tetap ringkas
       listEl.querySelectorAll('.faq-item.is-open').forEach(function (openItem) {
         if (openItem === currentItem) return;
         openItem.classList.remove('is-open');
@@ -1228,6 +1436,14 @@
       return;
     }
 
+    function updateLabel() {
+      const isExpanded = wrapEl.classList.contains('is-expanded');
+      const dict = ui();
+      if (textEl) {
+        textEl.textContent = isExpanded ? dict.toolsHide : dict.toolsShowMore;
+      }
+    }
+
     function measureHeights() {
       if (window.innerWidth >= 600) {
         wrapEl.style.removeProperty('--tools-collapsed-h');
@@ -1235,7 +1451,6 @@
         return;
       }
 
-      // Hitung tinggi 2 baris pertama (8 item) + sedikit intipan baris ke-3 untuk efek gradient dissolve
       const row2Last = items[VISIBLE_MOBILE - 1];
       const row2Top = row2Last.offsetTop;
       let row2Bottom = row2Top + row2Last.offsetHeight;
@@ -1252,6 +1467,12 @@
       wrapEl.style.setProperty('--tools-expanded-h', expandedH + 'px');
     }
 
+    syncToolsToggleFn = function () {
+      updateLabel();
+      measureHeights();
+    };
+
+    updateLabel();
     measureHeights();
     window.addEventListener('resize', measureHeights);
 
@@ -1260,14 +1481,8 @@
       const willExpand = !wrapEl.classList.contains('is-expanded');
       wrapEl.classList.toggle('is-expanded', willExpand);
       toggleBtn.setAttribute('aria-expanded', String(willExpand));
+      updateLabel();
 
-      if (textEl) {
-        textEl.textContent = willExpand
-          ? 'Sembunyikan'
-          : 'Tampilkan tool yang lain';
-      }
-
-      // Pastikan semua item yang sebelumnya tersembunyi langsung tampil halus
       if (willExpand) {
         items.forEach(function (item) {
           item.classList.add('is-visible', 'is-settled');
@@ -1277,7 +1492,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     DELEGASI KLIK TOMBOL PLACEHOLDER
+     DELEGASI KLIK TOMBOL PLACEHOLDER / INFO SEGERA
      ------------------------------------------------------------------------ */
   function bindPlaceholderNotices() {
     document.addEventListener('click', function (event) {
@@ -1292,20 +1507,24 @@
      ------------------------------------------------------------------------ */
   document.addEventListener('DOMContentLoaded', function () {
     renderHero();
-    renderHeroDeck();
+    renderHeroDeck(false);
     renderTools();
-    renderApps();
-    renderSkills();
-    renderAbout();
-    renderFaq();
-    renderCtaAndFooter();
+    renderApps(false);
+    renderSkills(false);
+    renderAbout(false);
+    renderFaq(false);
+    renderCtaAndFooter(false);
 
     initThemeToggle();
     initNavigation();
+    initLanguageSwitch();
     initHeroDeck();
     initScrollReveal();
     initToolsToggle();
     initFaqAccordion();
     bindPlaceholderNotices();
+
+    // Terapkan seluruh teks & aria statis sesuai bahasa aktif (default: EN)
+    applyStaticI18n();
   });
 })();

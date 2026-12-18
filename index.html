@@ -1,20 +1,21 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="en" data-theme="light" data-lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MHR Studio — Smart Tools, Easy Life! | Portofolio &amp; Katalog Aplikasi</title>
-  <meta name="description" content="Portofolio resmi MHR Studio (mhrstudio.my.id) oleh Muhammad Hafizh Ramadani. Temukan katalog aplikasi Android di Play Store serta keahlian Mobile App, Web, Desain Video, dan Network Engineering.">
+  <title>MHR Studio — Smart Tools, Easy Life! | Portfolio &amp; App Catalog</title>
+  <meta name="description" content="Official portfolio of MHR Studio (mhrstudio.my.id) by Muhammad Hafizh Ramadani. Explore Android apps on Google Play Store along with Mobile App, Web, Design &amp; Video, and Network Engineering skills.">
   <meta name="theme-color" content="#1877d2">
   <link rel="canonical" href="https://mhrstudio.my.id/">
   <link rel="icon" type="image/png" href="assets/favicon.png">
 
   <!-- Open Graph & Social Meta -->
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
   <meta property="og:site_name" content="MHR Studio">
   <meta property="og:title" content="MHR Studio — Smart Tools, Easy Life!">
-  <meta property="og:description" content="Katalog aplikasi Android MHR Studio dan profil keahlian di bidang Mobile App, Web, Desain &amp; Video, serta Network Engineering.">
+  <meta property="og:description" content="MHR Studio Android app catalog and skills across Mobile App, Web, Design &amp; Video, and Network Engineering.">
   <meta property="og:url" content="https://mhrstudio.my.id/">
   <meta property="og:image" content="https://mhrstudio.my.id/assets/og-image.webp">
   <meta property="og:image:width" content="1200">
@@ -23,23 +24,30 @@
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="MHR Studio — Smart Tools, Easy Life!">
-  <meta name="twitter:description" content="Katalog aplikasi Android MHR Studio dan profil keahlian Mobile App, Web, Desain &amp; Video, dan Network Engineering.">
+  <meta name="twitter:description" content="MHR Studio Android app catalog and skills across Mobile App, Web, Design &amp; Video, and Network Engineering.">
   <meta name="twitter:image" content="https://mhrstudio.my.id/assets/og-image.webp">
 
-  <!-- Google Fonts: Inter (ketebalan dibatasi agar tetap ringan) -->
+  <!-- Google Fonts: Inter (limited weights to stay lightweight) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Terapkan tema sebelum render pertama (default: light, simpan pilihan user) -->
+  <!-- Apply theme (default: light) & language (default: en) before first paint -->
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('mhr-theme');
-        var theme = saved === 'dark' ? 'dark' : 'light';
+        var savedTheme = localStorage.getItem('mhr-theme');
+        var theme = savedTheme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', theme);
+
+        var savedLang = localStorage.getItem('mhr-lang');
+        var lang = savedLang === 'id' ? 'id' : 'en';
+        document.documentElement.setAttribute('data-lang', lang);
+        document.documentElement.setAttribute('lang', lang);
       } catch (e) {
         document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.setAttribute('data-lang', 'en');
+        document.documentElement.setAttribute('lang', 'en');
       }
     })();
   </script>
@@ -47,37 +55,43 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
 
   <!-- =====================================================================
-       SECTION 1: NAVBAR LENGKET
+       SECTION 1: STICKY NAVBAR
        ===================================================================== -->
   <header class="site-header" id="site-header">
     <div class="container navbar">
-      <a class="brand" href="#top" aria-label="MHR Studio — Kembali ke atas">
-        <img class="brand__logo" src="assets/logo-mhr.webp" alt="Logo MHR Studio" width="36" height="36">
+      <a class="brand" href="#top" aria-label="MHR Studio — Back to top" data-i18n-aria="brandHomeAria">
+        <img class="brand__logo" src="assets/logo-mhr.webp" alt="MHR Studio Logo" width="36" height="36">
         <span class="brand__name">MHR Studio</span>
       </a>
 
-      <nav class="nav-desktop" aria-label="Navigasi utama">
+      <nav class="nav-desktop" aria-label="Main navigation" data-i18n-aria="navMainAria">
         <ul class="nav-list">
-          <li><a class="nav-link" href="#apps">Apps</a></li>
-          <li><a class="nav-link" href="#skills">Skills</a></li>
-          <li><a class="nav-link" href="#tentang">Tentang</a></li>
-          <li><a class="nav-link" href="#kontak">Kontak</a></li>
+          <li><a class="nav-link" href="#apps" data-i18n="nav.apps">Apps</a></li>
+          <li><a class="nav-link" href="#skills" data-i18n="nav.skills">Skills</a></li>
+          <li><a class="nav-link" href="#tentang" data-i18n="nav.about">About</a></li>
+          <li><a class="nav-link" href="#kontak" data-i18n="nav.contact">Contact</a></li>
         </ul>
       </nav>
 
       <div class="nav-actions">
+        <!-- Language Switcher (EN default / ID) -->
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Choose language" data-i18n-aria="langSwitchAria">
+          <button type="button" class="lang-switch__btn" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-switch__btn" data-lang="id" aria-pressed="false">ID</button>
+        </div>
+
         <button
           type="button"
           class="icon-btn"
           id="theme-toggle"
-          aria-label="Ubah tema warna"
+          aria-label="Switch to dark theme"
           aria-pressed="false"
-          title="Ganti tema terang / gelap"
+          title="Switch light / dark theme"
         >
-          <!-- Ikon Matahari (tampil di tema gelap) -->
+          <!-- Sun icon (shown in dark theme) -->
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2"></path>
@@ -89,7 +103,7 @@
             <path d="m6.34 17.66-1.41 1.41"></path>
             <path d="m19.07 4.93-1.41 1.41"></path>
           </svg>
-          <!-- Ikon Bulan (tampil di tema terang) -->
+          <!-- Moon icon (shown in light theme) -->
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
           </svg>
@@ -99,7 +113,7 @@
           type="button"
           class="icon-btn menu-toggle"
           id="menu-toggle"
-          aria-label="Buka menu navigasi"
+          aria-label="Open navigation menu"
           aria-expanded="false"
           aria-controls="mobile-nav"
         >
@@ -113,30 +127,30 @@
     </div>
   </header>
 
-  <!-- Latar belakang redup & Menu Dropdown Mobile -->
+  <!-- Mobile Dropdown Backdrop & Menu -->
   <div class="mobile-nav-backdrop" id="mobile-nav-backdrop" aria-hidden="true"></div>
-  <nav class="mobile-nav" id="mobile-nav" aria-label="Navigasi mobile" aria-hidden="true" inert>
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation" data-i18n-aria="navMobileAria" aria-hidden="true" inert>
     <div class="mobile-nav__inner">
       <a class="mobile-nav__link" href="#apps" style="--nav-i: 0;">
-        <span>Apps</span>
+        <span data-i18n="nav.apps">Apps</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m9 18 6-6-6-6"></path>
         </svg>
       </a>
       <a class="mobile-nav__link" href="#skills" style="--nav-i: 1;">
-        <span>Skills</span>
+        <span data-i18n="nav.skills">Skills</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m9 18 6-6-6-6"></path>
         </svg>
       </a>
       <a class="mobile-nav__link" href="#tentang" style="--nav-i: 2;">
-        <span>Tentang</span>
+        <span data-i18n="nav.about">About</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m9 18 6-6-6-6"></path>
         </svg>
       </a>
       <a class="mobile-nav__link" href="#kontak" style="--nav-i: 3;">
-        <span>Kontak</span>
+        <span data-i18n="nav.contact">Contact</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m9 18 6-6-6-6"></path>
         </svg>
@@ -146,7 +160,7 @@
 
   <main id="main-content">
     <!-- ===================================================================
-         SECTION 2: HERO + TUMPUKAN KARTU APPS
+         SECTION 2: HERO + APP CARD STACK
          =================================================================== -->
     <section class="hero" id="top">
       <div class="container hero__grid">
@@ -156,7 +170,7 @@
               class="hero-kicker__avatar"
               id="hero-avatar"
               role="img"
-              aria-label="Foto profil Muhammad Hafizh Ramadani"
+              aria-label="Profile photo of Muhammad Hafizh Ramadani"
               style="background-image: url('assets/founder-profile.webp');"
             ></span>
             <span class="eyebrow" id="hero-eyebrow">
@@ -170,44 +184,45 @@
           </h1>
 
           <p class="hero__subtitle hero-stagger" id="hero-subtitle" style="--stagger-index: 2;">
-            Studio independen yang merancang aplikasi Android praktis untuk keseharian, sekaligus menghadirkan keahlian di bidang web, desain video, dan jaringan.
+            An independent studio by Muhammad Hafizh Ramadani building practical Android apps on Google Play Store, backed by web, motion graphics, and networking expertise.
           </p>
 
           <div class="hero__actions hero-stagger" style="--stagger-index: 3;">
             <a class="btn btn--primary" id="hero-primary-cta" href="#apps">
-              <span>Lihat Apps</span>
+              <span id="hero-primary-cta-text">View Apps</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M5 12h14"></path>
                 <path d="m12 5 7 7-7 7"></path>
               </svg>
             </a>
             <a class="btn btn--secondary" id="hero-secondary-cta" href="#kontak">
-              <span>Hubungi Saya</span>
+              <span id="hero-secondary-cta-text">Contact Me</span>
             </a>
           </div>
 
-          <ul class="hero__stats hero-stagger" id="hero-stats" style="--stagger-index: 4;" aria-label="Ringkasan angka MHR Studio">
-            <!-- Dirender dari js/data.js -->
+          <ul class="hero__stats hero-stagger" id="hero-stats" style="--stagger-index: 4;" aria-label="MHR Studio key metrics" data-i18n-aria="heroStatsAria">
+            <!-- Rendered from js/data.js -->
           </ul>
         </div>
 
-        <!-- Tumpukan Kartu Aplikasi di Hero -->
+        <!-- Stacked App Cards in Hero -->
         <div class="hero__visual hero-stagger" style="--stagger-index: 2;">
           <div
             class="hero-deck"
             id="hero-deck"
             role="region"
             aria-roledescription="carousel"
-            aria-label="Sorotan aplikasi MHR Studio"
+            aria-label="Featured MHR Studio apps"
+            data-i18n-aria="heroDeckAria"
             tabindex="0"
           >
             <div class="hero-deck__stage" id="hero-deck-stage">
-              <!-- Kartu tumpukan dirender dari js/data.js -->
+              <!-- Stacked cards rendered from js/data.js -->
             </div>
 
             <div class="hero-deck__controls">
-              <div class="deck-dots" id="hero-deck-dots" role="tablist" aria-label="Pilih kartu aplikasi">
-                <!-- Titik indikator dirender dari js/data.js -->
+              <div class="deck-dots" id="hero-deck-dots" role="tablist" aria-label="Select app card" data-i18n-aria="heroDeckDotsAria">
+                <!-- Indicator dots rendered from js/data.js -->
               </div>
             </div>
           </div>
@@ -216,14 +231,14 @@
     </section>
 
     <!-- ===================================================================
-         SECTION 3: STRIP TOOLS (DIAM, TANPA GERAK)
+         SECTION 3: TOOLS STRIP (STATIC)
          =================================================================== -->
-    <section class="tools-strip" aria-label="Tools dan teknologi yang digunakan">
+    <section class="tools-strip" aria-label="Tools and technologies used" data-i18n-aria="toolsSectionAria">
       <div class="container tools-strip__inner">
-        <p class="tools-strip__label">Tools &amp; Teknologi yang Dipakai</p>
+        <p class="tools-strip__label" data-i18n="toolsLabel">Tools &amp; Technologies Used</p>
         <div class="tools-wrap" id="tools-wrap">
           <ul class="tools-list" id="tools-list">
-            <!-- Dirender dari js/data.js -->
+            <!-- Rendered from js/data.js -->
           </ul>
           <div class="tools-fade" aria-hidden="true"></div>
         </div>
@@ -234,7 +249,7 @@
           aria-expanded="false"
           aria-controls="tools-list"
         >
-          <span class="tools-toggle__text">Tampilkan tool yang lain</span>
+          <span class="tools-toggle__text">Show more tools</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m6 9 6 6 6-6"></path>
           </svg>
@@ -243,23 +258,23 @@
     </section>
 
     <!-- ===================================================================
-         SECTION 4: KATALOG APPS
+         SECTION 4: APP CATALOG
          =================================================================== -->
     <section class="section reveal-section" id="apps" aria-labelledby="apps-heading">
       <div class="container">
         <header class="section-header">
           <span class="eyebrow">
             <span class="eyebrow__dot" aria-hidden="true"></span>
-            Katalog Apps
+            <span data-i18n="appsEyebrow">App Catalog</span>
           </span>
-          <h2 class="section-title" id="apps-heading">Aplikasi Karya MHR Studio</h2>
-          <p class="section-subtitle">
-            Dirancang sederhana, ringan, dan langsung membantu kebutuhan harian pengguna Android.
+          <h2 class="section-title" id="apps-heading" data-i18n="appsHeading">Apps Built by MHR Studio</h2>
+          <p class="section-subtitle" data-i18n="appsSubtitle">
+            Designed to be simple, lightweight, and genuinely helpful for everyday Android users.
           </p>
         </header>
 
         <div class="apps-grid" id="apps-grid">
-          <!-- Kartu aplikasi dirender dari js/data.js -->
+          <!-- App cards rendered from js/data.js -->
         </div>
       </div>
     </section>
@@ -272,60 +287,60 @@
         <header class="section-header">
           <span class="eyebrow">
             <span class="eyebrow__dot" aria-hidden="true"></span>
-            Skills
+            <span data-i18n="skillsEyebrow">Skills</span>
           </span>
-          <h2 class="section-title" id="skills-heading">Keahlian Lintas Bidang</h2>
-          <p class="section-subtitle">
-            Kombinasi pengembangan aplikasi mobile, web, produksi visual, dan infrastruktur jaringan.
+          <h2 class="section-title" id="skills-heading" data-i18n="skillsHeading">Cross-Disciplinary Skills</h2>
+          <p class="section-subtitle" data-i18n="skillsSubtitle">
+            Combining mobile app development, web, visual production, and network infrastructure.
           </p>
         </header>
 
         <div class="skills-grid" id="skills-grid">
-          <!-- Empat kartu kategori skills dirender dari js/data.js -->
+          <!-- Four skill category cards rendered from js/data.js -->
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         SECTION 6: TENTANG
+         SECTION 6: ABOUT
          =================================================================== -->
     <section class="section reveal-section" id="tentang" aria-labelledby="about-heading">
       <div class="container">
         <div class="about-grid" id="about-content">
-          <!-- Profil pembuat dirender dari js/data.js -->
+          <!-- Maker profile rendered from js/data.js -->
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         SECTION 7: FAQ (AKORDEON)
+         SECTION 7: FAQ (ACCORDION)
          =================================================================== -->
     <section class="section section--subtle reveal-section" id="faq" aria-labelledby="faq-heading">
       <div class="container">
         <header class="section-header section-header--center">
           <span class="eyebrow">
             <span class="eyebrow__dot" aria-hidden="true"></span>
-            FAQ
+            <span data-i18n="faqEyebrow">FAQ</span>
           </span>
-          <h2 class="section-title" id="faq-heading">Pertanyaan yang Sering Diajukan</h2>
-          <p class="section-subtitle">
-            Jawaban singkat seputar aplikasi MHR Studio, peluang kolaborasi, dan dukungan pengguna.
+          <h2 class="section-title" id="faq-heading" data-i18n="faqHeading">Frequently Asked Questions</h2>
+          <p class="section-subtitle" data-i18n="faqSubtitle">
+            Quick answers about MHR Studio apps, collaboration opportunities, and user support.
           </p>
         </header>
 
         <div class="faq-list" id="faq-list">
-          <!-- Akordeon 4-5 pertanyaan dirender dari js/data.js -->
+          <!-- 5 accordion items rendered from js/data.js -->
         </div>
       </div>
     </section>
 
     <!-- ===================================================================
-         SECTION 8A: CTA PENUTUP
+         SECTION 8A: CLOSING CTA
          =================================================================== -->
     <section class="section reveal-section" id="kontak" aria-labelledby="cta-heading">
       <div class="container">
         <div class="cta-card" id="cta-card">
-          <!-- Konten CTA penutup dirender dari js/data.js -->
+          <!-- Closing CTA rendered from js/data.js -->
         </div>
       </div>
     </section>
@@ -337,15 +352,15 @@
   <footer class="site-footer" id="site-footer">
     <div class="container">
       <div class="footer-grid" id="footer-grid">
-        <!-- Kolom footer & kebijakan privasi per app dirender dari js/data.js -->
+        <!-- Footer columns & per-app privacy policies rendered from js/data.js -->
       </div>
       <div class="footer-bottom" id="footer-bottom">
-        <!-- Hak cipta dirender dari js/data.js -->
+        <!-- Copyright rendered from js/data.js -->
       </div>
     </div>
   </footer>
 
-  <!-- Notifikasi ringan untuk tautan placeholder yang belum diisi di js/data.js -->
+  <!-- Lightweight toast notifications -->
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 
   <script src="js/data.js" defer></script>

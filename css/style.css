@@ -483,6 +483,43 @@ p {
   gap: 0.5rem;
 }
 
+/* Pemilih Bahasa EN | ID */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 42px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.lang-switch__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 0.45rem;
+  border-radius: calc(var(--radius-md) - 3px);
+  font-size: 0.78125rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.lang-switch__btn:hover {
+  color: var(--text);
+}
+
+.lang-switch__btn[aria-pressed='true'] {
+  background-color: var(--accent-soft);
+  color: var(--accent-text);
+}
+
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -1045,9 +1082,11 @@ p {
 }
 
 .app-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 1.65rem;
+  padding: 0;
   border-radius: var(--radius-lg);
   background-color: var(--surface);
   border: 1px solid var(--border);
@@ -1061,24 +1100,97 @@ p {
   border-color: var(--accent-border);
 }
 
+/* Latar gambar kartu: opacity 80% di atas lalu melarut mulus ke 0% (hilang) ke bawah */
+.app-card__cover {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 172px;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.55) 55%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.55) 55%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.app-card__cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-card:hover .app-card__cover-img {
+  transform: scale(1.045);
+}
+
+.app-card__badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.app-card__badge.badge--live {
+  background-color: rgba(255, 255, 255, 0.86);
+  border-color: rgba(24, 119, 210, 0.28);
+}
+
+.app-card__badge.badge--placeholder {
+  background-color: rgba(255, 255, 255, 0.84);
+}
+
+[data-theme='dark'] .app-card__badge.badge--live {
+  background-color: rgba(15, 23, 42, 0.74);
+  border-color: rgba(86, 174, 245, 0.38);
+}
+
+[data-theme='dark'] .app-card__badge.badge--placeholder {
+  background-color: rgba(15, 23, 42, 0.74);
+}
+
+/* Konten kartu digeser ke bawah agar area gambar latar atas tampil lega */
+.app-card__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 7.5rem 1.55rem 1.55rem;
+}
+
 .app-card__header {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
 }
 
 .app-card__icon {
-  width: 60px;
-  height: 60px;
+  width: 58px;
+  height: 58px;
   border-radius: 15px;
   object-fit: cover;
   flex-shrink: 0;
-  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .app-card__body {
-  margin-top: 1.25rem;
+  margin-top: 1rem;
   flex: 1;
 }
 
@@ -1091,14 +1203,14 @@ p {
 }
 
 .app-card__desc {
-  margin-top: 0.55rem;
+  margin-top: 0.5rem;
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--text-secondary);
 }
 
 .app-card__footer {
-  margin-top: 1.5rem;
+  margin-top: 1.4rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -1695,6 +1807,7 @@ html.is-theme-transitioning * {
   }
 
   .app-card:hover,
+  .app-card:hover .app-card__cover-img,
   .btn--primary:hover,
   .btn--secondary:hover {
     transform: none;
@@ -1778,6 +1891,40 @@ html.is-theme-transitioning * {
 
 /* Mobile (di bawah 600 px): 1 kolom, tanpa scroll horizontal */
 @media (max-width: 599px) {
+  .navbar {
+    gap: 0.75rem;
+  }
+
+  .brand {
+    gap: 0.55rem;
+    font-size: 0.96875rem;
+  }
+
+  .brand__logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .nav-actions {
+    gap: 0.375rem;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .lang-switch {
+    height: 38px;
+  }
+
+  .lang-switch__btn {
+    min-width: 28px;
+    height: 30px;
+    padding: 0 0.35rem;
+    font-size: 0.71875rem;
+  }
+
   .apps-grid,
   .skills-grid,
   .footer-grid {
