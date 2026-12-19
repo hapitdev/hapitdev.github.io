@@ -199,8 +199,8 @@ window.MHR_DATA = {
     { name: 'VPS', icon: 'vps' },
     { name: 'Tailscale', icon: 'tailscale' },
     { name: 'Firebase', iconImg: 'assets/tool-firebase.webp' },
-    { name: 'TrueNAS', icon: 'truenas' },
-    { name: 'CorelDRAW', icon: 'coreldraw' },
+    { name: 'TrueNAS', iconImg: 'assets/tool-truenas.webp' },
+    { name: 'CorelDRAW', iconImg: 'assets/tool-coreldraw.webp' },
     { name: 'After Effects', icon: 'aftereffects' },
     { name: 'Premiere Pro', icon: 'premiere' },
     { name: 'MikroTik', iconImg: 'assets/tool-mikrotik.webp' },
@@ -278,7 +278,7 @@ window.MHR_DATA = {
       status: { en: 'Live on Play Store', id: 'Sudah di Play Store' },
       statusType: 'live',
       icon: 'assets/app-hijab-parallax.webp',
-      cover: 'assets/cover-placeholder.webp',
+      cover: 'assets/cover-hijab-parallax.webp',
       iconAlt: {
         en: 'App icon for Hijab Cartoon Parallax Effects',
         id: 'Ikon aplikasi Hijab Cartoon Parallax Effects'
@@ -344,8 +344,8 @@ window.MHR_DATA = {
       category: { en: 'Web', id: 'Web' },
       icon: 'web',
       items: {
-        en: ['WordPress Developer'],
-        id: ['WordPress developer']
+        en: ['WordPress Developer', 'Next.js', 'PHP'],
+        id: ['WordPress developer', 'Next.js', 'PHP']
       }
     },
     {

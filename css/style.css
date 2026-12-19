@@ -307,6 +307,30 @@ p {
   flex-shrink: 0;
 }
 
+.btn__icon-img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: brightness(0) saturate(100%) invert(8%) sepia(24%) saturate(1852%)
+    hue-rotate(188deg) brightness(95%) contrast(96%);
+  transition: filter 180ms ease;
+}
+
+.btn--secondary:hover .btn__icon-img {
+  filter: brightness(0) saturate(100%) invert(27%) sepia(84%) saturate(1690%)
+    hue-rotate(192deg) brightness(92%) contrast(95%);
+}
+
+[data-theme='dark'] .btn__icon-img {
+  filter: brightness(0) invert(98%);
+}
+
+[data-theme='dark'] .btn--secondary:hover .btn__icon-img {
+  filter: brightness(0) saturate(100%) invert(63%) sepia(56%) saturate(1760%)
+    hue-rotate(181deg) brightness(100%) contrast(95%);
+}
+
 .btn--primary {
   background-color: var(--accent);
   color: var(--accent-contrast);
@@ -1100,7 +1124,7 @@ p {
   border-color: var(--accent-border);
 }
 
-/* Latar gambar kartu: opacity 80% di atas lalu melarut mulus ke 0% (hilang) ke bawah */
+/* Latar gambar kartu: opacity 100% di atas lalu melarut mulus (eased curve) ke 0% ke bawah */
 .app-card__cover {
   position: absolute;
   top: 0;
@@ -1112,14 +1136,24 @@ p {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.8) 0%,
-    rgba(0, 0, 0, 0.55) 55%,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.97) 20%,
+    rgba(0, 0, 0, 0.86) 38%,
+    rgba(0, 0, 0, 0.62) 56%,
+    rgba(0, 0, 0, 0.34) 72%,
+    rgba(0, 0, 0, 0.13) 85%,
+    rgba(0, 0, 0, 0.03) 94%,
     rgba(0, 0, 0, 0) 100%
   );
   mask-image: linear-gradient(
     to bottom,
-    rgba(0, 0, 0, 0.8) 0%,
-    rgba(0, 0, 0, 0.55) 55%,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.97) 20%,
+    rgba(0, 0, 0, 0.86) 38%,
+    rgba(0, 0, 0, 0.62) 56%,
+    rgba(0, 0, 0, 0.34) 72%,
+    rgba(0, 0, 0, 0.13) 85%,
+    rgba(0, 0, 0, 0.03) 94%,
     rgba(0, 0, 0, 0) 100%
   );
 }
