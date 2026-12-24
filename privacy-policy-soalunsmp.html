@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kebijakan Privasi - Kumpulan Soal UN SMP/MTs</title>
+  <style>
+    :root {
+      --primary: #2563EB;
+      --primary-dark: #1E3A8A;
+      --primary-light: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --teal: #0D9488;
+      --teal-light: #F0FDFA;
+      --amber: #D97706;
+      --amber-light: #FFFBEB;
+      --red: #DC2626;
+      --red-light: #FEF2F2;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text-main: #0F172A;
+      --text-body: #334155;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 36px 14px;
+      background-color: var(--bg);
+      color: var(--text-body);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    /* Hero Banner - selaras dengan bg_banner_hero.xml */
+    .hero-card {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      border-radius: 16px;
+      padding: 20px 18px;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.22);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1.3;
+    }
+
+    .hero-subtitle {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      color: #E0E7FF;
+    }
+
+    .hero-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Ringkasan Cepat (4 warna aksen mata pelajaran) */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 420px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-item {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .summary-item.blue { border-color: #BFDBFE; background: var(--primary-light); }
+    .summary-item.teal { border-color: #99F6E4; background: var(--teal-light); }
+    .summary-item.amber { border-color: #FDE68A; background: var(--amber-light); }
+    .summary-item.red { border-color: #FECACA; background: var(--red-light); }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .summary-item.blue .summary-label { color: var(--primary); }
+    .summary-item.teal .summary-label { color: var(--teal); }
+    .summary-item.amber .summary-label { color: var(--amber); }
+    .summary-item.red .summary-label { color: var(--red); }
+
+    .summary-desc {
+      font-size: 12.5px;
+      color: var(--text-main);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Kartu Kebijakan */
+    .policy-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+    }
+
+    p {
+      margin: 0 0 10px 0;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul {
+      margin: 6px 0 10px 0;
+      padding-left: 18px;
+    }
+
+    ul:last-child {
+      margin-bottom: 0;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    strong {
+      color: var(--text-main);
+    }
+
+    a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-word;
+    }
+
+    a:hover, a:active {
+      text-decoration: underline;
+    }
+
+    .note-box {
+      background: var(--bg);
+      border-left: 3.5px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      font-size: 13.5px;
+      color: var(--text-body);
+      margin-top: 10px;
+    }
+
+    .provider-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .provider-list li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 0;
+    }
+
+    .provider-name {
+      display: block;
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="hero-card">
+      <span class="hero-badge">Kebijakan Privasi</span>
+      <h1 class="hero-title">Kumpulan Soal UN SMP/MTs</h1>
+      <p class="hero-subtitle">Komitmen MHR Studio dalam menjaga privasi dan kenyamanan belajar pengguna.</p>
+      <div class="hero-meta">
+        Pengembang: MHR Studio &nbsp;&bull;&nbsp; Diperbarui: 24 Desember 2026
+      </div>
+    </div>
+
+    <!-- Ringkasan -->
+    <div class="summary-grid">
+      <div class="summary-item blue">
+        <div class="summary-label">Tanpa Akun &amp; Login</div>
+        <p class="summary-desc">Aplikasi dapat langsung digunakan tanpa pendaftaran, email, maupun kata sandi.</p>
+      </div>
+      <div class="summary-item teal">
+        <div class="summary-label">Latihan Soal Offline</div>
+        <p class="summary-desc">Paket latihan soal tersimpan di aplikasi dan riwayat jawaban tidak dikirim ke server kami.</p>
+      </div>
+      <div class="summary-item amber">
+        <div class="summary-label">Iklan &amp; Persetujuan UMP</div>
+        <p class="summary-desc">Penayangan iklan Google AdMob mengikuti preferensi persetujuan privasi pengguna.</p>
+      </div>
+      <div class="summary-item red">
+        <div class="summary-label">Penyimpanan Lokal Aman</div>
+        <p class="summary-desc">Materi PDF yang dibuka disimpan sementara di cache internal aplikasi pada perangkat Anda.</p>
+      </div>
+    </div>
+
+    <!-- 1. Pendahuluan -->
+    <div class="policy-card">
+      <div class="section-header">
+        <span class="section-num">1</span>
+        <h2>Informasi Umum</h2>
+      </div>
+      <p>
+        <strong>MHR Studio</strong> membangun aplikasi <strong>Kumpulan Soal UN SMP/MTs</strong>
+        (<code>com.mhrstudio.kumpulansoalunsmp</code>) sebagai layanan edukasi gratis untuk membantu siswa SMP/MTs berlatih soal dan mempelajari materi pelajaran.
+      </p>
+      <p>
+        Halaman Kebijakan Privasi ini menjelaskan bagaimana informasi dikumpulkan, digunakan, dan dilindungi ketika Anda menggunakan aplikasi kami. Dengan menggunakan aplikasi ini, Anda menyetujui ketentuan yang dijelaskan dalam kebijakan ini.
+      </p>
+    </div>
+
+    <!-- 2. Informasi yang Kami Kumpulkan -->
+    <div class="policy-card">
+      <div class="section-header">
+        <span class="section-num">2</span>
+        <h2>Data yang Dikumpulkan &amp; Penyimpanan Lokal</h2>
+      </div>
+      <p>
+        Pengembang tidak meminta maupun menyimpan data identitas pribadi secara langsung (seperti nama lengkap, alamat email, nomor telepon, atau lokasi GPS) karena aplikasi ini tidak memerlukan pendaftaran akun.
+      </p>
+      <p>Data yang diproses secara lokal di perangkat Anda meliputi:</p>
+      <ul>
+        <li><strong>Cache Materi Belajar (PDF):</strong> Buku atau materi PDF yang Anda buka disimpan sementara di direktori cache internal aplikasi agar dapat dimuat lebih cepat dan hemat kuota saat dibuka kembali.</li>
+        <li><strong>Data Latihan WebView:</strong> Penyimpanan lokal (<code>DOM Storage</code>) pada browser internal digunakan semata-mata untuk menjalankan tampilan latihan soal secara lancar di perangkat Anda.</li>
+      </ul>
+    </div>
+
+    <!-- 3. Layanan Pihak Ketiga & Iklan -->
+    <div class="policy-card">
+      <div class="section-header">
+        <span class="section-num">3</span>
+        <h2>Layanan Pihak Ketiga, Iklan &amp; Log Diagnostik</h2>
+      </div>
+      <p>
+        Untuk mendukung operasional aplikasi gratis, aplikasi ini menggunakan layanan pihak ketiga tepercaya yang dapat mengumpulkan pengidentifikasi perangkat, alamat IP, versi sistem operasi, data interaksi iklan, serta laporan kesalahan (<em>crash/log data</em>).
+      </p>
+      <ul class="provider-list">
+        <li>
+          <span class="provider-name">Google AdMob (Google Mobile Ads SDK)</span>
+          Digunakan untuk menampilkan iklan Banner, Interstitial, dan Native. Google dapat menggunakan Advertising ID perangkat dan cookie/teknologi serupa untuk menayangkan iklan yang relevan atau non-personal, membatasi frekuensi iklan, serta mencegah aktivitas penipuan.
+          <br /><a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Kebijakan Iklan Google &rarr;</a>
+        </li>
+        <li>
+          <span class="provider-name">Google User Messaging Platform (UMP / CMP)</span>
+          Digunakan untuk mengelola formulir persetujuan pengguna (seperti wilayah EEA/Inggris) terkait preferensi iklan sebelum permintaan iklan dikirimkan.
+        </li>
+        <li>
+          <span class="provider-name">Google Play Services (In-App Update &amp; In-App Review)</span>
+          Digunakan untuk memeriksa pembaruan versi aplikasi dan menyediakan fitur ulasan resmi melalui Google Play Store.
+          <br /><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Kebijakan Privasi Google Play Services &rarr;</a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 4. Materi Online & Tautan Eksternal -->
+    <div class="policy-card">
+      <div class="section-header">
+        <span class="section-num">4</span>
+        <h2>Sumber Materi Belajar &amp; Tautan Eksternal</h2>
+      </div>
+      <p>
+        Ketika Anda membuka fitur <strong>Materi (PDF)</strong>, aplikasi mengunduh berkas buku sekolah elektronik resmi dari server katalog publik Pusat Perbukuan Kementerian Pendidikan Dasar dan Menengah (SIBI Kemendikdasmen).
+      </p>
+      <p>
+        Selain itu, menu <strong>Aplikasi Lain</strong>, tombol ulasan, atau tautan dalam iklan dapat mengarahkan Anda ke halaman Google Play Store atau situs pihak ketiga. Kami tidak mengoperasikan situs eksternal tersebut dan menyarankan Anda meninjau kebijakan privasi masing-masing layanan tujuan.
+      </p>
+    </div>
+
+    <!-- 5. Hak & Pilihan Pengguna -->
+    <div class="policy-card">
+      <div class="section-header">
+        <span class="section-num">5</span>
+        <h2>Pilihan Privasi &amp; Pengelolaan Iklan</h2>
+      </div>
+      <p>Anda memiliki kendali penuh atas preferensi privasi Anda di perangkat Android:</p>
+      <ul>
+        <li>Anda dapat mengatur ulang atau menghapus <strong>ID Iklan (Advertising ID)</strong> serta menonaktifkan personalisasi iklan melalui menu <em>Pengaturan Perangkat &gt; Google &gt; Iklan (Ads)</em>.</li>
+        <li>Anda dapat menghapus seluruh data cache materi PDF kapan saja melalui <em>Pengaturan Aplikasi Android &gt; Penyimpanan &gt; Hapus Cache</em>.</li>
+      </ul>
+    </div>
+
+    <!-- 6. Keamanan & Privasi Anak -->
+    <div class="policy-card">
+      <div class="section-header">
+        <span class="section-num">6</span>
+        <h2>Keamanan Data &amp; Privasi Anak-Anak</h2>
+      </div>
+      <p>
+        Seluruh komunikasi jaringan aplikasi untuk iklan dan pengunduhan materi menggunakan enkripsi standar (HTTPS) untuk menjaga keamanan transmisi data.
+      </p>
+      <p>
+        Kami tidak secara sengaja mengumpulkan informasi pribadi yang dapat diidentifikasi dari anak-anak di bawah usia 13 tahun. Apabila orang tua atau wali mengetahui bahwa anak mereka telah memberikan data pribadi melalui layanan pihak ketiga terkait aplikasi ini, silakan hubungi kami agar dapat segera ditindaklanjuti.
+      </p>
+    </div>
+
+    <!-- 7. Perubahan & Kontak -->
+    <div class="policy-card">
+      <div class="section-header">
+        <span class="section-num">7</span>
+        <h2>Pembaruan Kebijakan &amp; Hubungi Kami</h2>
+      </div>
+      <p>
+        Kebijakan Privasi ini dapat diperbarui sewaktu-waktu mengikuti pembaruan fitur aplikasi maupun ketentuan kebijakan Google Play dan Google AdMob. Setiap perubahan akan langsung berlaku sejak ditampilkan pada halaman ini.
+      </p>
+      <div class="note-box">
+        Jika Anda memiliki pertanyaan atau saran terkait Kebijakan Privasi ini, silakan hubungi <strong>MHR Studio</strong> melalui informasi kontak pengembang yang tercantum pada halaman resmi aplikasi <strong>Kumpulan Soal UN SMP/MTs</strong> di Google Play Store.
+      </div>
+    </div>
+
+    <div class="footer">
+      &copy; 2026 MHR Studio &bull; Kumpulan Soal UN SMP/MTs
+    </div>
+
+  </div>
+</body>
+</html>
