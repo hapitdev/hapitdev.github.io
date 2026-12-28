@@ -165,7 +165,7 @@ window.MHR_DATA = {
     },
     stats: [
       {
-        value: '4',
+        value: '5',
         label: { en: 'Live on Play Store', id: 'Aplikasi Live di Play Store' },
         mobileLabel: { en: 'live apps', id: 'app rilis' },
         isPlaceholder: false
@@ -309,21 +309,22 @@ window.MHR_DATA = {
       privacyPolicyUrl: ''
     },
     {
-      id: 'stiker-suara-wa',
-      name: 'Stiker Suara WA',
+      id: 'tepuktemu',
+      name: 'TepuKtemu',
       description: {
-        en: 'Voice-enabled stickers for WhatsApp',
-        id: 'Stiker bersuara untuk WhatsApp'
+        en: 'Find your phone nearby just by clapping — alarm, vibration, and flash even in the dark',
+        id: 'Cari HP di sekitar hanya dengan tepuk tangan — alarm, getar, dan flash bahkan dalam gelap'
       },
-      status: { en: 'Coming Soon', id: 'Segera' },
-      statusType: 'placeholder',
-      icon: 'assets/app-stiker-suara-wa.webp',
-      cover: 'assets/cover-placeholder.webp',
+      status: { en: 'Live on Play Store', id: 'Sudah di Play Store' },
+      statusType: 'live',
+      icon: 'assets/app-tepuktemu.webp',
+      cover: 'assets/cover-tepuktemu.webp',
       iconAlt: {
-        en: 'App icon for Stiker Suara WA',
-        id: 'Ikon aplikasi Stiker Suara WA'
+        en: 'App icon for TepuKtemu',
+        id: 'Ikon aplikasi TepuKtemu'
       },
-      playStoreUrl: '',
+      playStoreUrl:
+        'https://play.google.com/store/apps/details?id=com.mhrstudio.tepuktemu&hl=id',
       privacyPolicyUrl: ''
     }
   ],
