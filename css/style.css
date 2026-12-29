@@ -265,7 +265,7 @@ p {
 }
 
 .section-title {
-  margin-top: 1rem;
+  margin-top: 0;
   font-size: clamp(1.625rem, 3vw, 2.25rem);
   font-weight: 700;
   line-height: 1.2;
@@ -1353,7 +1353,7 @@ p {
 }
 
 .about-body__name {
-  margin-top: 1rem;
+  margin-top: 0;
   font-size: clamp(1.625rem, 3vw, 2.2rem);
   font-weight: 700;
   line-height: 1.2;
@@ -1504,7 +1504,7 @@ p {
 }
 
 .cta-card__title {
-  margin-top: 1.15rem;
+  margin-top: 0;
   max-width: 660px;
   margin-inline: auto;
   font-size: clamp(1.625rem, 3.2vw, 2.35rem);

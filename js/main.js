@@ -490,7 +490,6 @@
         '</div>' +
       '</div>' +
       '<div class="about-body">' +
-        '<span class="eyebrow' + settledClass + '"><span class="eyebrow__dot" aria-hidden="true"></span>' + escapeHtml(pick(about.eyebrow)) + '</span>' +
         '<h2 class="about-body__name' + settledClass + '" id="about-heading">' + escapeHtml(about.name) + '</h2>' +
         '<p class="about-body__role' + settledClass + '">' + escapeHtml(pick(about.role)) + '</p>' +
         '<div class="about-body__bio">' + bioHtml + '</div>' +
@@ -602,7 +601,6 @@
         : '<a class="btn btn--secondary" href="#apps">' + ICONS.playStore + '<span>' + escapeHtml(dict.ctaViewCatalog) + '</span></a>';
 
       ctaEl.innerHTML =
-        '<span class="eyebrow' + settledClass + '"><span class="eyebrow__dot" aria-hidden="true"></span>' + escapeHtml(pick(contact.eyebrow)) + '</span>' +
         '<h2 class="cta-card__title' + settledClass + '" id="cta-heading">' + escapeHtml(pick(contact.title)) + '</h2>' +
         '<p class="cta-card__subtitle' + settledClass + '">' + escapeHtml(pick(contact.subtitle)) + '</p>' +
         '<div class="cta-card__actions' + settledClass + '">' + emailBtn + waBtn + storeBtn + '</div>';
@@ -1320,8 +1318,7 @@
     const aboutTextBlocks = [];
     document
       .querySelectorAll(
-        '#about-content .about-body > .eyebrow, ' +
-          '#about-content .about-body__name, ' +
+        '#about-content .about-body__name, ' +
           '#about-content .about-body__role, ' +
           '#about-content .about-body__bio p, ' +
           '#about-content .about-body__note, ' +

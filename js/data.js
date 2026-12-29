@@ -354,8 +354,8 @@ window.MHR_DATA = {
       category: { en: 'Design & Video', id: 'Desain dan Video' },
       icon: 'design',
       items: {
-        en: ['CorelDRAW', 'Adobe After Effects', 'Adobe Premiere Pro'],
-        id: ['CorelDRAW', 'Adobe After Effects', 'Adobe Premiere Pro']
+        en: ['CorelDRAW', 'Figma', 'Canva', 'Adobe After Effects', 'Adobe Premiere Pro'],
+        id: ['CorelDRAW', 'Figma', 'Canva', 'Adobe After Effects', 'Adobe Premiere Pro']
       }
     },
     {
@@ -363,8 +363,8 @@ window.MHR_DATA = {
       category: { en: 'Network Engineering', id: 'Network Engineering' },
       icon: 'network',
       items: {
-        en: ['Network Topology Design & Implementation'],
-        id: ['Desain Topology dan implementasi jaringan']
+        en: ['Network Topology Design & Implementation', 'Bandwidth Management', 'NAT', 'Routing'],
+        id: ['Desain Topology dan implementasi jaringan', 'Manajemen Bandwidth', 'NAT', 'Routing']
       }
     }
   ],
