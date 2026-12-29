@@ -147,8 +147,8 @@ window.MHR_DATA = {
 
   hero: {
     eyebrow: {
-      en: 'MHR Studio · Mobile Apps & Digital Craft',
-      id: 'MHR Studio · Mobile Apps & Digital Craft'
+      en: 'MHR Studio · Mobile Apps & Digital Creative',
+      id: 'MHR Studio · Mobile Apps & Digital Creative'
     },
     title: 'Smart Tools, Easy Life!',
     subtitle: {
