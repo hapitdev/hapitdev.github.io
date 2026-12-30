@@ -226,7 +226,8 @@ window.MHR_DATA = {
       },
       playStoreUrl:
         'https://play.google.com/store/apps/details?id=com.mhrstudio.kumpulansoalunsmp&hl=en',
-      privacyPolicyUrl: ''
+      privacyPolicyUrl:
+        'https://mhrstudio.my.id/privacy-policy-soalunsmp.html'
     },
     {
       id: 'pas-foto-kilat',
@@ -246,7 +247,7 @@ window.MHR_DATA = {
       playStoreUrl:
         'https://play.google.com/store/apps/details?id=com.pasfoto.resizer&hl=en',
       privacyPolicyUrl:
-        'https://hpt2109.github.io/pas-foto-kilat/privacy-policy'
+        'https://mhrstudio.my.id/privacy-policy-pasfotokilat.html'
     },
     {
       id: 'alarm-from-hell',
@@ -266,7 +267,7 @@ window.MHR_DATA = {
       playStoreUrl:
         'https://play.google.com/store/apps/details?id=com.mhrstudio.alarmpushlock.mission&hl=en',
       privacyPolicyUrl:
-        'https://mhrstudio.github.io/alarm-from-hell-privacy/'
+        'https://mhrstudio.my.id/privacy-policy-alarm-from-hell.html'
     },
     {
       id: 'hijab-cartoon-parallax',
@@ -285,7 +286,8 @@ window.MHR_DATA = {
       },
       playStoreUrl:
         'https://play.google.com/store/apps/details?id=com.mhrstudio.cutehijabcartoonwallpapers4k&hl=en',
-      privacyPolicyUrl: ''
+      privacyPolicyUrl:
+        'https://mhrstudio.my.id/privacy-policy-hijabcartoonparallax.html'
     },
     {
       id: 'resiku',
@@ -306,7 +308,8 @@ window.MHR_DATA = {
         id: 'Ikon aplikasi ResiKu: Pengelola Screenshot'
       },
       playStoreUrl: '',
-      privacyPolicyUrl: ''
+      privacyPolicyUrl:
+        'https://mhrstudio.my.id/privacy-policy-resiku-pengelola-screenshot.html'
     },
     {
       id: 'tepuktemu',
@@ -325,7 +328,8 @@ window.MHR_DATA = {
       },
       playStoreUrl:
         'https://play.google.com/store/apps/details?id=com.mhrstudio.tepuktemu&hl=id',
-      privacyPolicyUrl: ''
+      privacyPolicyUrl:
+        'https://mhrstudio.my.id/privacy-policy-tepuktemu.html'
     }
   ],
 

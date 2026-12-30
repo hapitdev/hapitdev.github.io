@@ -1267,7 +1267,7 @@
      INTERAKSI 4: SCROLL FADE-IN HALUS UNTUK SEMUA TEKS & ELEMEN (JEDA 0,3 DETIK)
      ------------------------------------------------------------------------ */
   function initScrollReveal() {
-    const BASE_DELAY_MS = 300;
+    const BASE_DELAY_MS = 400;
     const targets = [];
 
     function registerGroup(elements, options) {
